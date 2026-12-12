@@ -192,6 +192,12 @@
                              к Testcontainers (@ServiceConnection/@DynamicPropertySource), значение не используется -->
                         <DB_PASSWORD>test-only-not-used</DB_PASSWORD>
                     </environmentVariables>
+                    <systemPropertyVariables>
+                        <!-- Вариант на Vue: 3 с из application.properties на загруженной машине (десятки
+                             контекстов + Testcontainers) не хватало Flyway на первое соединение — тест
+                             падал при старте контекста. В тестах ждём соединение до 10 с. -->
+                        <spring.datasource.hikari.connection-timeout>10000</spring.datasource.hikari.connection-timeout>
+                    </systemPropertyVariables>
                 </configuration>
             </plugin>
 
