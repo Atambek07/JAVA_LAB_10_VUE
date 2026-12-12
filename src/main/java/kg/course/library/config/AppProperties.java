@@ -5,6 +5,7 @@ import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 import org.hibernate.validator.constraints.URL;
 import org.hibernate.validator.constraints.time.DurationMax;
@@ -15,6 +16,7 @@ import org.springframework.validation.annotation.Validated;
 
 import java.nio.file.Path;
 import java.time.Duration;
+import java.util.List;
 
 /**
  * ЛР 9, задание 4: все параметры приложения из ЛР 6–8 в одной типизированной записи.
@@ -35,7 +37,8 @@ public record AppProperties(
         @Valid @NotNull Notifications notifications,
         @Valid @NotNull Reservations reservations,
         // демо-данные для живого стенда: задаются только в профиле demo, без него null
-        @Valid Demo demo) {
+        @Valid Demo demo,
+        @Valid @NotNull Web web) {
 
     /** ЛР 6: подпись JWT и время жизни токенов. */
     public record Jwt(
@@ -128,5 +131,13 @@ public record AppProperties(
         public String toString() {
             return "Demo[password=***, restoreCron=" + restoreCron + "]";
         }
+    }
+
+    /**
+     * ЛР 9 (вариант на Vue): адреса страниц, с которых браузеру разрешено открывать WebSocket /ws
+     * (в Compose — адрес nginx с фронтендом, при разработке — сервер Vite :5173).
+     */
+    public record Web(@NotEmpty(message = "задайте APP_WEB_ALLOWED_ORIGINS (адреса фронтенда через запятую)")
+                      List<@NotBlank String> allowedOrigins) {
     }
 }

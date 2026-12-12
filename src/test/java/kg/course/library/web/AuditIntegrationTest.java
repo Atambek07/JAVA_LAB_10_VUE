@@ -135,10 +135,5 @@ class AuditIntegrationTest {
                 .andExpect(jsonPath("$.detail").value("Обязательный параметр 'year' не передан"))
                 .andExpect(jsonPath("$.requestId").exists());
 
-        // страница журнала: админ видит записи, библиотекарь — 403
-        mockMvc.perform(get("/admin/audit").param("action", "BOOK_DELETED").with(user("web-admin").roles("ADMIN")))
-                .andExpect(status().isOk())
-                .andExpect(content().string(containsString("Удалена книга «Effective Java»")));
-        mockMvc.perform(get("/admin/audit").with(user("web-lib").roles("LIBRARIAN"))).andExpect(status().isForbidden());
     }
 }

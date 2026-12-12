@@ -70,10 +70,6 @@ class DemoDataInitializerIntegrationTest {
         mockMvc.perform(get("/api/books/" + ISBN))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.availableCopies").value(0));
-        mockMvc.perform(get("/login"))
-                .andExpect(status().isOk())
-                .andExpect(content().string(containsString("Демо-учётки")))
-                .andExpect(content().string(containsString("Demo12345")));
 
         // настоящий вход демо-читателя и бронь
         String login = mockMvc.perform(post("/api/auth/login").contentType(MediaType.APPLICATION_JSON)

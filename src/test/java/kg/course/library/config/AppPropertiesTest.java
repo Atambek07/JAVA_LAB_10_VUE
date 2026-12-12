@@ -45,7 +45,8 @@ class AppPropertiesTest {
                     "app.reports.overdue-cron=0 0 8 * * *",
                     "app.notifications.due-soon-cron=0 0 9 * * *",
                     "app.reservations.hold-days=3",
-                    "app.reservations.expiry-cron=0 0 1 * * *");
+                    "app.reservations.expiry-cron=0 0 1 * * *",
+                    "app.web.allowed-origins=http://localhost:5173,http://localhost:8081");
 
     @Test
     void bindsAllParameters() {
@@ -61,6 +62,7 @@ class AppPropertiesTest {
             assertThat(props.reports().overdueCron()).isEqualTo("0 0 8 * * *");
             assertThat(props.notifications().dueSoonCron()).isEqualTo("0 0 9 * * *");
             assertThat(props.reservations().holdDays()).isEqualTo(3);
+            assertThat(props.web().allowedOrigins()).containsExactly("http://localhost:5173", "http://localhost:8081");
             // секреты не попадают в toString (журнал, сообщения об ошибках)
             assertThat(props.toString()).doesNotContain("test-only-jwt-secret").doesNotContain("Admin12345");
         });
@@ -84,6 +86,13 @@ class AppPropertiesTest {
                         .hasMessageContaining("не короче 32 символов")
                         // слабый секрет не печатается в сообщении об ошибке
                         .hasMessageNotContaining("short-secret-value"));
+    }
+
+    /** Вариант на Vue: без адресов фронтенда WebSocket не откроется — приложение не стартует. */
+    @Test
+    void emptyAllowedOrigins_failsWithVariableName() {
+        runner.withPropertyValues("app.web.allowed-origins=").run(context ->
+                assertThat(context.getStartupFailure()).rootCause().hasMessageContaining("APP_WEB_ALLOWED_ORIGINS"));
     }
 
     @Test
