@@ -1,9 +1,9 @@
-# ЛР 9: приложение + PostgreSQL + Prometheus + Grafana в Docker Compose.
+# ЛР 10 (вариант на Vue): фронтенд (nginx) + приложение + PostgreSQL + Prometheus + Grafana в Docker Compose.
 # Первый запуск:  cp .env.example .env   # заполнить значения
 #                 docker compose up --build
 # Только БД (для mvn spring-boot:run на хосте): docker compose up -d db
-# Своё имя проекта: тома library-lab10_* не пересекаются с томами прошлых лаб
-name: library-lab10
+# Своё имя проекта: тома library-lab10-vue_* не пересекаются с томами прошлых лаб и обычной ЛР 10
+name: library-lab10-vue
 
 services:
   db:
@@ -30,7 +30,7 @@ services:
   # ЛР 9, задание 2: приложение собирается из Dockerfile проекта
   app:
     build: .
-    image: library-app:latest
+    image: library-lab10-vue-app:latest
     restart: unless-stopped
     # переменные окружения приложения (секреты) — из .env; файл обязателен
     env_file:
@@ -40,6 +40,8 @@ services:
       SPRING_PROFILES_ACTIVE: prod
       # ЛР 10: «сегодня» для выдач, сроков и штрафов — по местному времени, а не по UTC контейнера
       TZ: ${TZ:-Asia/Bishkek}
+      # браузер открывает WebSocket со страницы nginx — этот адрес бэкенд должен разрешить
+      APP_WEB_ALLOWED_ORIGINS: ${APP_WEB_ALLOWED_ORIGINS:-http://localhost:8081,http://127.0.0.1:8081}
       # внутри сети Compose БД доступна по имени сервиса и порту контейнера
       SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/${POSTGRES_DB:-library}
       SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER:-library}
@@ -97,8 +99,25 @@ services:
     depends_on:
       - prometheus
 
+  # Вариант на Vue: фронтенд — SPA на Vue в nginx; /api и /ws nginx пересылает в app
+  web:
+    build: ./frontend
+    image: library-lab10-vue-web:latest
+    restart: unless-stopped
+    ports:
+      - "${WEB_PORT:-8081}:8080"
+    depends_on:
+      app:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
 volumes:
   library-db-data:
   library-storage:
   prometheus-data:
   grafana-data:
+
