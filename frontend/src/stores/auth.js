@@ -46,6 +46,9 @@ export const useAuthStore = defineStore('auth', {
     isReader() {
       return this.roles.includes('READER')
     },
+    isAdmin() {
+      return this.roles.includes('ADMIN')
+    },
   },
   actions: {
     hasAnyRole(required) {

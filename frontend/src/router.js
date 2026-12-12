@@ -1,6 +1,6 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import { useAuthStore } from './stores/auth'
-import { accessFor, READER, STAFF } from './access'
+import { accessFor, ADMIN, READER, STAFF } from './access'
 
 const routes = [
   { path: '/', redirect: '/books' },
@@ -12,6 +12,7 @@ const routes = [
   { path: '/books/:isbn/edit', name: 'book-edit', component: () => import('./views/BookFormView.vue'), props: true, meta: { roles: STAFF, title: 'Правка книги' } },
   { path: '/loans', name: 'loans', component: () => import('./views/LoansView.vue'), meta: { roles: STAFF, title: 'Выдачи' } },
   { path: '/reports', name: 'reports', component: () => import('./views/ReportsView.vue'), meta: { roles: STAFF, title: 'Отчёты' } },
+  { path: '/admin/audit', name: 'audit', component: () => import('./views/AuditView.vue'), meta: { roles: ADMIN, title: 'Журнал действий' } },
   { path: '/me/loans', name: 'my-loans', component: () => import('./views/MyLoansView.vue'), meta: { roles: READER, title: 'Мои книги' } },
   { path: '/forbidden', name: 'forbidden', component: () => import('./views/ForbiddenView.vue'), meta: { title: 'Нет доступа' } },
   { path: '/:pathMatch(.*)*', name: 'not-found', component: () => import('./views/NotFoundView.vue'), meta: { title: 'Не найдено' } },

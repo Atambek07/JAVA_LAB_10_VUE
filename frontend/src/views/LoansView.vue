@@ -1,11 +1,14 @@
 <script setup>
 // Задания 6 и 7: выдача и возврат книг; таблица активных выдач обновляется у всех
 // библиотекарей через WebSocket (/topic/loans), пришедшая строка коротко подсвечивается.
+// ЛР 10: возврат с просрочкой начисляет штраф — список неоплаченных штрафов и отметка оплаты.
 import { onMounted, onUnmounted, reactive, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import { api } from '../api/library'
 import { useRealtimeStore } from '../stores/realtime'
 import { formatDate } from '../utils/dates'
+import { formatMoney } from '../utils/money'
+import ConfirmDialog from '../components/ConfirmDialog.vue'
 
 const realtime = useRealtimeStore()
 const loans = ref([])
@@ -14,9 +17,26 @@ const form = reactive({ cardNumber: '', isbn: '' })
 const message = ref(null) // { kind, text } — над формой
 const busy = ref(false)
 const arrived = ref(new Set())
+const fines = ref([])
+const confirm = ref(null)
 
 async function reload() {
   loans.value = (await api.activeLoans()).content
+}
+
+async function reloadFines() {
+  fines.value = await api.unpaidFines().catch(() => fines.value)
+}
+
+async function pay(fine) {
+  if (!(await confirm.value.ask(`Отметить оплату ${formatMoney(fine.amount)} — «${fine.title}», билет ${fine.cardNumber}?`, 'Оплачено', false))) return
+  try {
+    await api.payFine(fine.id)
+    fines.value = fines.value.filter((f) => f.id !== fine.id)
+    message.value = { kind: 'success', text: `Штраф ${formatMoney(fine.amount)} оплачен` }
+  } catch (e) {
+    message.value = { kind: 'error', text: e.message }
+  }
 }
 
 function mark(id) {
@@ -32,8 +52,10 @@ let stop = null
 onMounted(async () => {
   await reload().catch((e) => (message.value = { kind: 'error', text: e.message }))
   api.readers().then((list) => (readers.value = list)).catch(() => {})
+  reloadFines()
   stop = realtime.on('/topic/loans', async (event) => {
     await reload()
+    if (event?.type === 'RETURNED') reloadFines()
     if (event?.type === 'ISSUED') mark(event.loanId)
   })
 })
@@ -61,7 +83,11 @@ async function giveBack(loan) {
   try {
     await api.returnLoan(loan.id)
     loans.value = loans.value.filter((l) => l.id !== loan.id)
-    message.value = { kind: 'success', text: `«${loan.title}» возвращена` }
+    const before = fines.value.length
+    await reloadFines()
+    message.value = fines.value.length > before
+      ? { kind: 'info', text: `«${loan.title}» возвращена с просрочкой — начислен штраф` }
+      : { kind: 'success', text: `«${loan.title}» возвращена` }
   } catch (e) {
     message.value = { kind: 'error', text: e.message }
   }
@@ -75,7 +101,10 @@ async function giveBack(loan) {
         <h1>Выдачи</h1>
         <p class="lead">Таблица обновляется сама, когда книгу выдаёт или принимает другой библиотекарь</p>
       </div>
-      <span class="live-badge" :class="realtime.status"><i aria-hidden="true"></i>{{ realtime.status === 'online' ? 'В реальном времени' : 'Подключаемся…' }}</span>
+      <div class="head-meta">
+        <a v-if="fines.length" class="fines-link" href="#fines">Неоплаченные штрафы: {{ fines.length }}</a>
+        <span class="live-badge" :class="realtime.status"><i aria-hidden="true"></i>{{ realtime.status === 'online' ? 'В реальном времени' : 'Подключаемся…' }}</span>
+      </div>
     </div>
 
     <div class="desk">
@@ -117,8 +146,28 @@ async function giveBack(loan) {
             </TransitionGroup>
           </table>
         </div>
+
+        <!-- ЛР 10, задание 2: неоплаченные штрафы; пока они есть, читателю книги не выдаются (409) -->
+        <template v-if="fines.length">
+          <h2 id="fines" class="table-title fines-title">Неоплаченные штрафы: {{ fines.length }}</h2>
+          <div class="table-wrap">
+            <table class="shelf">
+              <thead><tr><th>Читатель</th><th>Книга</th><th class="num">Дней</th><th class="num">Сумма</th><th><span class="visually-hidden">Действия</span></th></tr></thead>
+              <TransitionGroup tag="tbody" name="row">
+                <tr v-for="f in fines" :key="f.id">
+                  <td>{{ f.cardNumber }}</td>
+                  <td>{{ f.title }}</td>
+                  <td class="num">{{ f.daysOverdue }}</td>
+                  <td class="num">{{ formatMoney(f.amount) }}</td>
+                  <td class="actions"><button class="btn ghost small" type="button" @click="pay(f)">Отметить оплату</button></td>
+                </tr>
+              </TransitionGroup>
+            </table>
+          </div>
+        </template>
       </section>
     </div>
+    <ConfirmDialog ref="confirm" />
   </div>
 </template>
 
@@ -134,5 +183,9 @@ async function giveBack(loan) {
 .due { white-space: nowrap; font-variant-numeric: tabular-nums; }
 .card { display: block; margin-top: 2px; font-size: 12px; font-variant-numeric: tabular-nums; }
 .stamp { margin-left: 8px; }
+.fines-title { margin-top: 48px; scroll-margin-top: calc(var(--header-h) + 24px); }
+.head-meta { display: grid; justify-items: end; gap: 4px; }
+.fines-link { font-size: 14px; color: var(--stamp); text-decoration: none; font-variant-numeric: tabular-nums; }
+.fines-link:hover { text-decoration: underline; text-underline-offset: 3px; }
 @media (max-width: 1000px) { .desk { grid-template-columns: 1fr; } .issue { position: static; } }
 </style>

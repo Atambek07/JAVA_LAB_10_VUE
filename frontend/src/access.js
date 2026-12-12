@@ -2,6 +2,7 @@
 // Это только удобство интерфейса: настоящая проверка прав — на сервере (403 из API).
 export const STAFF = ['LIBRARIAN', 'ADMIN']
 export const READER = ['READER']
+export const ADMIN = ['ADMIN']
 
 export function accessFor(route, auth) {
   const required = route.meta?.roles

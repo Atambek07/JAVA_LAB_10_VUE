@@ -5,11 +5,13 @@ import { ref } from 'vue'
 const dialog = ref(null)
 const message = ref('')
 const confirmText = ref('Удалить')
+const danger = ref(true) // красная кнопка — только для действий, которые что-то теряют (удаление, отмена брони)
 let resolver = null
 
-function ask(text, action = 'Удалить') {
+function ask(text, action = 'Удалить', destructive = true) {
   message.value = text
   confirmText.value = action
+  danger.value = destructive
   dialog.value.showModal()
   return new Promise((resolve) => (resolver = resolve))
 }
@@ -28,7 +30,7 @@ defineExpose({ ask })
     <p>{{ message }}</p>
     <div class="confirm-actions">
       <button class="btn ghost" type="button" @click="close(false)">Отмена</button>
-      <button class="btn danger" type="button" autofocus @click="close(true)">{{ confirmText }}</button>
+      <button class="btn" :class="{ danger }" type="button" autofocus @click="close(true)">{{ confirmText }}</button>
     </div>
   </dialog>
 </template>

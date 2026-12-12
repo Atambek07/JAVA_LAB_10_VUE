@@ -77,6 +77,7 @@ watch(
           <RouterLink to="/loans">Выдачи</RouterLink>
           <RouterLink to="/reports">Отчёты</RouterLink>
         </template>
+        <RouterLink v-if="auth.isAdmin" to="/admin/audit">Журнал</RouterLink>
         <RouterLink v-if="auth.isReader" to="/me/loans">Мои книги</RouterLink>
       </nav>
 

@@ -9,13 +9,17 @@ const props = defineProps({
   isbn: { type: String, required: true },
   title: { type: String, default: '' },
   size: { type: String, default: 'thumb' }, // thumb — в таблице, large — на карточке книги
+  version: { type: Number, default: 0 }, // меняется после загрузки обложки — браузер не возьмёт старую из кэша
 })
 
 const failed = ref(false)
-watch(() => props.isbn, () => (failed.value = false))
+watch(() => [props.isbn, props.version], () => (failed.value = false))
 
 const colors = computed(() => spineColors(props.isbn))
-const src = computed(() => api.coverUrl(props.isbn, props.size === 'thumb'))
+const src = computed(() => {
+  const url = api.coverUrl(props.isbn, props.size === 'thumb')
+  return props.version ? `${url}${url.includes('?') ? '&' : '?'}v=${props.version}` : url
+})
 </script>
 
 <template>

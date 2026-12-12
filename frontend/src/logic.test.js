@@ -3,6 +3,7 @@ import { decodeJwt, isExpired } from './utils/jwt'
 import { spineColors } from './utils/spine'
 import { accessFor } from './access'
 import { daysUntil, plural } from './utils/dates'
+import { formatMoney } from './utils/money'
 
 const b64 = (o) => btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/=+$/, '')
 
@@ -36,6 +37,18 @@ describe('accessFor', () => {
   it('библиотекарь проходит, публичная страница открыта всем', () => {
     expect(accessFor(route({ roles: ['LIBRARIAN', 'ADMIN'] }), auth(['LIBRARIAN']))).toBe(true)
     expect(accessFor(route({}), auth([], false))).toBe(true)
+  })
+  it('журнал (ЛР 10) — только администратору', () => {
+    expect(accessFor(route({ roles: ['ADMIN'] }), auth(['LIBRARIAN']))).toEqual({ name: 'forbidden' })
+    expect(accessFor(route({ roles: ['ADMIN'] }), auth(['ADMIN']))).toBe(true)
+  })
+})
+
+describe('money', () => {
+  it('сумма штрафа: два знака, запятая, «сом»; пусто — ноль', () => {
+    expect(formatMoney('150.00').replace(/\s/g, ' ')).toBe('150,00 сом')
+    expect(formatMoney(1234.5).replace(/\s/g, ' ')).toBe('1 234,50 сом')
+    expect(formatMoney(null)).toBe('0,00 сом')
   })
 })
 
