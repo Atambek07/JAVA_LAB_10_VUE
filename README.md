@@ -1,4 +1,4 @@
-# ЛР 10 — Итоговый проект: бронирование, штрафы, журнал действий, качество, демонстрация
+# ЛР 10 (вариант на Vue 3) — Итоговый проект: бронирование, штрафы, журнал действий, качество, демонстрация
 
 **Курс Java** · Кыргызский государственный технический университет им. И. Раззакова
 
@@ -6,19 +6,18 @@
 ![Spring Boot 4.1.2](https://img.shields.io/badge/Spring%20Boot-4.1.2-6DB33F?logo=springboot)
 ![Spring Security 7.1.2](https://img.shields.io/badge/Spring%20Security-7.1.2-6DB33F?logo=springsecurity)
 ![PostgreSQL 17](https://img.shields.io/badge/PostgreSQL-17-4169E1?logo=postgresql)
+![Vue 3.5](https://img.shields.io/badge/Vue-3.5-42B883?logo=vuedotjs)
+![Vite 8](https://img.shields.io/badge/Vite-8-646CFF?logo=vite)
 ![Docker Compose](https://img.shields.io/badge/Docker%20Compose-ready-2496ED?logo=docker)
 ![Prometheus](https://img.shields.io/badge/Prometheus-v3.5-E6522C?logo=prometheus)
 ![Grafana](https://img.shields.io/badge/Grafana-12.1-F46800?logo=grafana)
-![Tests 387](https://img.shields.io/badge/tests-387%20passed-brightgreen)
-[![CI](https://github.com/Atambek07/JAVA_LAB_10/actions/workflows/ci.yml/badge.svg)](https://github.com/Atambek07/JAVA_LAB_10/actions/workflows/ci.yml)
-![Coverage 91.0%](https://img.shields.io/badge/line%20coverage-91.0%25-brightgreen)
-[![Release](https://img.shields.io/github/v/release/Atambek07/JAVA_LAB_10?label=release)](https://github.com/Atambek07/JAVA_LAB_10/releases/latest)
+![Tests 354+9](https://img.shields.io/badge/tests-354%20%2B%209%20passed-brightgreen)
+[![CI](https://github.com/Atambek07/JAVA_LAB_10_VUE/actions/workflows/ci.yml/badge.svg)](https://github.com/Atambek07/JAVA_LAB_10_VUE/actions/workflows/ci.yml)
+![Coverage 92.0%](https://img.shields.io/badge/line%20coverage-92.0%25-brightgreen)
 
-[![Live](https://img.shields.io/badge/live-Render-46E3B7)](https://library-5bap.onrender.com/books)
-
-**Живое приложение:** <https://library-5bap.onrender.com/books> — регистрация, вход, каталог, бронь работают как локально (бесплатный тариф Render: после 15 минут простоя сервис засыпает, первый заход ждёт около минуты).
-Готовые демо-учётки (пароль `Demo12345`, показан и на странице входа): `reader` — сразу может забронировать «Чистый код», у которого нет свободных экземпляров; `reader2` — держит эту книгу; `librarian` — возврат закрепит книгу за первым в очереди.
-Деплой описан в [`render.yaml`](render.yaml); пароль администратора — в Render → `library` → Environment → `ADMIN_PASSWORD`.
+Вариант ЛР 10, в котором веб-интерфейс — **отдельное SPA на Vue 3** (в контейнере nginx) вместо страниц Thymeleaf + HTMX.
+Бэкенд, REST-контракт и база — те же, что в обычной ЛР 10 ([`JAVA_LAB_10`](https://github.com/Atambek07/JAVA_LAB_10)).
+Документация этого варианта по темам — [`docs/lab10-vue/00_ОГЛАВЛЕНИЕ.md`](docs/lab10-vue/00_ОГЛАВЛЕНИЕ.md).
 
 ## Содержание
 
@@ -41,7 +40,6 @@
 16. [Сценарий проверки лабы (демонстрация)](#сценарий-проверки-лабы-демонстрация)
 17. [Решение проблем](#решение-проблем)
 18. [Документация](#документация)
-   - [Релизы и темы репозитория](#релизы-и-темы-репозитория)
 19. [История лаб](#история-лаб)
 20. [Автор](#автор)
 
@@ -57,104 +55,57 @@
 - поиск, отчёты, обложки, сведения из Open Library;
 - учётные записи с ролями.
 
-Работа идёт через **REST API** с JWT и через **веб-интерфейс** (Thymeleaf + HTMX, уведомления по
-WebSocket). Вся система запускается одной командой `docker compose up --build` вместе с PostgreSQL,
-Prometheus и Grafana.
+Работа идёт через **REST API** с JWT и через **веб-интерфейс на Vue 3** (SPA: Vue Router, Pinia, STOMP по WebSocket).
+SPA ходит только в тот же REST API, что и любой другой клиент, и получает уведомления в реальном времени по WebSocket.
+Вся система — база, приложение, фронтенд в nginx, Prometheus и Grafana — запускается одной командой `docker compose up --build`.
 
 **Цель ЛР 10** (из методички): закрепить знания и навыки ЛР 1–9; самостоятельно спроектировать и
 реализовать новую функциональность во всех слоях приложения (база данных, сервисы, REST API,
 веб-интерфейс, тесты); подготовить документацию и продемонстрировать работу системы.
 
-**Место в цепочке:** основано на ЛР 9 ([`JAVA_LAB_9`](https://github.com/Atambek07/JAVA_LAB_9)).
-ЛР 10 — итоговая и последняя, в ней сдаётся и защищается вся система.
+**Место в цепочке:** основано на ЛР 9 на Vue ([`JAVA_LAB_9_VUE`](https://github.com/Atambek07/JAVA_LAB_9_VUE)) и бэкенде обычной ЛР 10.
+ЛР 10 — итоговая и последняя: в ней сдаётся и защищается вся система.
 
 ## Что нового в ЛР 10
 
 | Задание | Что сделано | Где в коде | Как проверить |
 |---|---|---|---|
-| 1. Бронирование | Если свободных экземпляров нет, читатель бронирует книгу: `POST /api/me/reservations` или кнопка «Забронировать» на карточке. Не более 1 активной брони на книгу и 3 всего. Брони стоят в очереди по времени создания. При возврате экземпляр закрепляется за первым в очереди на 3 дня (день возврата и ещё два), выдать его другому нельзя. Читатель получает уведомление в личную очередь WebSocket. Ночная задача (01:00) снимает истёкшие закрепления и передаёт книгу следующему. Читатель может отменить бронь, библиотекарь видит очереди | `entity/Reservation.java`, `service/ReservationService.java`, `ReservationExpiryJob`, `ReservationNotifier`, `web/MeController.java`, `ReservationController.java`, `CatalogPageController.java`, `V8__reservations.sql` | `ReservationServiceTest` (16), `ReservationIntegrationTest`; демонстрация, шаг 5 |
-| 2. Штрафы | При возврате с просрочкой начисляется штраф: ставка за день (STUDENT 5, TEACHER 3, GUEST 10 сом) задана в `ReaderCategory`, в БД `numeric(10,2)`, в Java `BigDecimal`. **Шестое правило выдачи:** при неоплаченных штрафах выдача отклоняется с 409. Оплату отмечает библиотекарь: `POST /api/fines/{id}/pay`. Читатель видит штрафы на «Мои книги». Отчёт `GET /api/reports/fines?year=` строится одним SQL-запросом с `GROUP BY` по месяцам | `entity/Fine.java`, `ReaderCategory.java`, `service/FineService.java`, `LibraryService.java`, `repository/ReportRepository.java`, `web/FineController.java`, `V9__fines.sql` | `FineServiceTest` (12), `FineIntegrationTest`; демонстрация, шаг 6 |
-| 3. Журнал действий | Таблица `audit_log` (время, пользователь, действие, тип и id объекта, описание) для 7 действий. Запись идёт **в той же транзакции**, что и действие (`Propagation.MANDATORY`): откат действия откатывает и запись. Журнал доступен администратору: `GET /api/admin/audit` и страница `/admin/audit` с фильтрами по пользователю, действию и периоду и с пагинацией | `entity/AuditEntry.java`, `service/AuditService.java`, `web/AdminController.java`, `AuditPageController.java`, `templates/admin/audit.html`, `V10__audit_log.sql` | `AuditIntegrationTest` (откат пакетной выдачи — записей нет) |
-| 4. Качество | `./mvnw verify` зелёный: 387 тестов, покрыто **91,0 %** строк при пороге 70 %. Сборка с `-Xlint:all` + `failOnWarning`, предупреждений нет. Пакеты строго `entity`, `repository`, `service`, `web`, `config`; контроллеры не обращаются к репозиториям. Все ошибки возвращаются в формате ProblemDetail с `requestId` | `pom.xml`, `ApiExceptionHandler.java`, `ReportService.java` | `./mvnw clean verify` |
-| 5. Документация | этот README; [`docs/lab10/`](docs/lab10/) | — | раздел «Документация» |
-| 6. Демонстрация | Сценарий проверен на пустой БД после `docker compose up --build`. Скрипт `docs/lab10/demo.sh` проходит все шаги через REST, уведомление показывается в браузере | `docs/lab10/demo.sh`, `docs/lab10/LAB10_COMPLETE_GUIDE.md` (глава 9) | раздел «Сценарий проверки лабы» |
+| 1. Бронирование | Если свободных экземпляров нет, читатель бронирует книгу: `POST /api/me/reservations` или кнопка «Забронировать» на карточке. Не более 1 активной брони на книгу и 3 всего, очередь по времени создания. При возврате экземпляр закрепляется за первым в очереди на 3 дня, выдать его другому нельзя; читателю сразу приходит уведомление в личную очередь WebSocket. Ночная задача (01:00) снимает истёкшие закрепления. Читатель отменяет бронь, библиотекарь видит очередь на карточке | `V8__reservations.sql`, `entity/Reservation.java`, `service/ReservationService.java`, `ReservationExpiryJob`, `ReservationNotifier`, `web/MeController.java`, `ReservationController.java`; **Vue:** `views/BookView.vue`, `views/MyLoansView.vue` | `ReservationServiceTest` (16), `ReservationIntegrationTest` (3); [03](docs/lab10-vue/03_ЗАДАНИЕ_1_БРОНИРОВАНИЕ.md) |
+| 2. Штрафы | При возврате с просрочкой — штраф: ставка за день (STUDENT 5, TEACHER 3, GUEST 10 сом) в `ReaderCategory`, `numeric(10,2)` / `BigDecimal`. **Шестое правило выдачи:** неоплаченные штрафы → 409. Оплату отмечает библиотекарь (`POST /api/fines/{id}/pay`), читатель видит штрафы на «Мои книги». Отчёт `GET /api/reports/fines?year=` — SQL с `GROUP BY` по месяцам | `V9__fines.sql`, `entity/Fine.java`, `service/FineService.java`, `LibraryService.java`, `ReportRepository.finesByMonth`, `web/FineController.java`; **Vue:** `views/LoansView.vue`, `MyLoansView.vue`, `ReportsView.vue`, `utils/money.js` | `FineServiceTest` (12), `FineIntegrationTest` (2); [04](docs/lab10-vue/04_ЗАДАНИЕ_2_ШТРАФЫ.md) |
+| 3. Журнал действий | Таблица `audit_log` для 7 действий; запись **в той же транзакции**, что и действие (`Propagation.MANDATORY`): откат — записи нет. `GET /api/admin/audit` и страница `/admin/audit` (только ADMIN) с фильтрами по пользователю, действию, периоду и пагинацией | `V10__audit_log.sql`, `service/AuditService.java`, `web/AdminController.java`; **Vue:** `views/AuditView.vue`, `router.js`, `access.js` | `AuditIntegrationTest`; [05](docs/lab10-vue/05_ЗАДАНИЕ_3_ЖУРНАЛ.md) |
+| 4. Качество | `./mvnw verify` зелёный: **354** теста бэкенда, покрыто **92,0 %** строк при пороге 70 %; `-Xlint:all` + `failOnWarning`; пакеты `entity`, `repository`, `service`, `web`, `config`; контроллеры не обращаются к репозиториям; все ошибки — ProblemDetail с `requestId`. Фронтенд — 9 тестов Vitest | `pom.xml`, `ApiExceptionHandler.java`, `frontend/src/logic.test.js` | `./mvnw clean verify`, `cd frontend && npm test`; [06](docs/lab10-vue/06_ЗАДАНИЕ_4_КАЧЕСТВО.md) |
+| 5. Документация | этот README и [`docs/lab10-vue/`](docs/lab10-vue/00_ОГЛАВЛЕНИЕ.md) — по файлу на тему, схемы mermaid | — | [07](docs/lab10-vue/07_ЗАДАНИЕ_5_README.md) |
+| 6. Демонстрация | Сценарий проверен 13.12.2026: на пустой БД скриптом `docs/lab10-vue/demo.sh`, затем в браузере на демо-данных (бронь, уведомление в реальном времени, штраф, отказ, оплата, отчёты, журнал) | `docs/lab10-vue/demo.sh` | раздел «Сценарий проверки лабы»; [08](docs/lab10-vue/08_ЗАДАНИЕ_6_ДЕМОНСТРАЦИЯ.md) |
 
-После независимой критики добавлены:
-- оптимистическая блокировка `@Version` у выдач, броней и штрафов (V11): двойной возврат или двойная оплата дают 409, а не дубль;
-- блокировка читателя, чтобы параллельными запросами нельзя было обойти лимит в 3 брони;
-- правка числа экземпляров учитывает закрепления, а новые экземпляры сразу уходят ожидающим в очереди;
-- книгу с активными бронями нельзя удалить (409);
-- фильтр `available=true` учитывает закреплённые экземпляры.
-
-**Редизайн интерфейса.** Сделан под тему библиотеки:
-- шапка с подсветкой текущего раздела и плашкой пользователя с ролью, у гостя — «Войти» и одна кнопка «Регистрация»;
-- вход и регистрация — одна страница с переключателем и «полкой» корешков;
-- обложки в каталоге, цветные метки статусов, отчёты в панелях;
-- сетка отступов 4 px, отклик кнопок на нажатие, вёрстка под телефон.
-
-Сделано по руководствам apple-design и unslop. Стили — `static/css/app.css`.
-
-**Регистрация через веб.** На странице входа есть ссылка «Зарегистрироваться как читатель», в шапке у гостя — «Регистрация». Страница `/register`: ФИО, категория, имя пользователя, пароль с повтором. Работает тот же `AuthService.registerReader`, что и `POST /api/auth/register`: читатель получает номер билета автоматически, в журнал пишется `USER_CREATED`. Ошибки показываются под полями, а после успеха открывается вход с сообщением «Регистрация прошла: читательский билет R-…» и уже подставленным именем.
-Код: `web/RegisterPageController.java`, `RegisterForm.java`, `templates/register.html`. Тесты: 4 теста в `WebPagesIntegrationTest`.
-
-После демонстрации добавлены:
-- часовой пояс `TZ=Asia/Bishkek` в контейнере, чтобы даты выдач и сроков шли по местному времени;
-- ошибки 400 на отсутствующий или неверный параметр запроса — по-русски и с `requestId`.
+**Что сделано для варианта на Vue** (поверх бэкенда обычной ЛР 10):
+- убраны Thymeleaf и HTMX; WebSocket принимает JWT в кадре STOMP CONNECT (`StompJwtAuthenticationInterceptor`), разрешённые адреса страниц — `APP_WEB_ALLOWED_ORIGINS`;
+- `GET /api/books/catalog` — поиск по части названия и автора для каталога; в `LoanResponse` добавлены `title` и `readerName`;
+- фронтенд из ЛР 9 Vue и контейнер `web` (nginx пересылает `/api` и `/ws` в `app`);
+- новые экраны: бронь и очередь на карточке, загрузка обложки, брони и штрафы на «Мои книги», неоплаченные штрафы в «Выдачах», отчёт по штрафам, страница журнала для ADMIN. Каждый экран прошёл дизайн-проход unslop + apple-design.
 
 ## Скриншоты интерфейса
 
-Сняты 2026-12-08 со стека `docker compose up --build` (профиль prod) в окне 1280×800. Данные созданы
-сценарием `docs/lab10/demo.sh`; обложки — тестовые картинки, загруженные через `PUT /api/books/{isbn}/cover`.
+Сняты 13.12.2026 со стека `docker compose up --build` (профиль prod, интерфейс на :8093) на демо-данных.
 
-**Вход и каталог.** Своя страница входа (`formLogin`) и каталог: поиск без перезагрузки (HTMX),
-пагинация по 10, колонка «Свободно» с учётом закреплённых экземпляров. Кнопки «Изменить» и «Удалить»
-видит только персонал.
-
-| Вход (ссылка на регистрацию) | Каталог (библиотекарь) |
+| Читатель: «Забронировать» → место в очереди | Уведомление о закреплении в реальном времени |
 |---|---|
-| ![Вход](docs/lab10/img/screens/01-login.png) | ![Каталог](docs/lab10/img/screens/02-catalog.png) |
+| ![Бронь](docs/lab10-vue/img/01-reserve.jpg) | ![Уведомление](docs/lab10-vue/img/02-hold-notification.jpg) |
 
-**Регистрация читателя.** Ссылка со страницы входа ведёт на `/register`. Ошибки показываются под полями,
-введённые данные сохраняются, пароль обратно не подставляется. После успеха открывается вход с номером
-выданного билета.
-
-| Форма регистрации | Ошибка: пароли не совпадают | Успех: билет выдан |
-|---|---|---|
-| ![Регистрация](docs/lab10/img/screens/12-register.png) | ![Ошибка](docs/lab10/img/screens/13-register-errors.png) | ![Успех](docs/lab10/img/screens/14-register-success.png) |
-
-**Карточка книги и бронирование (ЛР 10, задание 1).** Если свободных экземпляров нет, читатель видит кнопку
-«Забронировать». Библиотекарь на той же карточке видит очередь броней: первый читатель — с закреплённым
-экземпляром, остальные ждут.
-
-| Читатель: «Забронировать» | Библиотекарь: очередь броней |
+| Библиотекарь: очередь и загрузка обложки | Возврат с просрочкой — начислен штраф |
 |---|---|
-| ![Бронь](docs/lab10/img/screens/07-book-card-reserve.png) | ![Очередь](docs/lab10/img/screens/03-book-card-queue.png) |
+| ![Очередь](docs/lab10-vue/img/03-queue-cover.jpg) | ![Штраф](docs/lab10-vue/img/04-return-fine.jpg) |
 
-**Уведомление в реальном времени.** Библиотекарь возвращает книгу, экземпляр закрепляется за первым в
-очереди, и читателю сразу приходит всплывающее уведомление по WebSocket (личная очередь
-`/user/queue/notifications`). Страницу перезагружать не нужно.
-
-![Уведомление о закреплении](docs/lab10/img/screens/08-ws-notification.png)
-
-**Выдачи и штрафы (ЛР 10, задание 2).** На странице библиотекаря — форма выдачи, активные выдачи
-(просроченная подсвечена) и неоплаченные штрафы с кнопкой «Отметить оплату» (HTMX). Читатель на «Мои книги»
-видит свои выдачи, штрафы с суммой к оплате и брони.
-
-| Библиотекарь: выдачи и штрафы | Читатель: «Мои книги» |
+| Отказ в выдаче из-за штрафа | Неоплаченные штрафы, «Отметить оплату» |
 |---|---|
-| ![Выдачи](docs/lab10/img/screens/04-loans-fines.png) | ![Мои книги](docs/lab10/img/screens/09-my-books-fines.png) |
+| ![Отказ](docs/lab10-vue/img/05-unpaid-refused.jpg) | ![Штрафы](docs/lab10-vue/img/06-unpaid-fines.jpg) |
 
-**Отчёты и журнал действий (ЛР 10, задания 2–3).** «Отчёты» показывают популярные книги, выдачи по
-категориям, просмотры и штрафы по месяцам за выбранный год. Журнал действий доступен только администратору:
-фильтры по пользователю, действию и периоду, пагинация по 20.
-
-| Отчёты | Журнал действий (администратор) |
+| Отчёт: штрафы по месяцам | Читатель: «Мои книги» с бронью |
 |---|---|
-| ![Отчёты](docs/lab10/img/screens/05-reports.png) | ![Журнал](docs/lab10/img/screens/10-audit-log.png) |
+| ![Отчёты](docs/lab10-vue/img/07-reports-fines.jpg) | ![Мои книги](docs/lab10-vue/img/10-my-books.jpg) |
 
-| Журнал с фильтром `USER_CREATED` | Форма редактирования книги (ЛР 8) |
+| Журнал действий (ADMIN) | Журнал с фильтром «Штраф оплачен» |
 |---|---|
-| ![Фильтр журнала](docs/lab10/img/screens/11-audit-filter.png) | ![Редактирование](docs/lab10/img/screens/06-book-edit.png) |
+| ![Журнал](docs/lab10-vue/img/08-audit.jpg) | ![Фильтр](docs/lab10-vue/img/09-audit-filter.jpg) |
 
 ## Все возможности системы
 
@@ -181,12 +132,12 @@ Mockito / `@WebMvcTest` / `@DataJpaTest` / Testcontainers, JaCoCo ≥ 60 %; до
 просмотров без гонок; пессимистическая блокировка выдачи; обложки PNG/JPEG с миниатюрами в
 фоне; импорт каталога из CSV; ежедневный отчёт о просрочках и его безопасное скачивание.
 
-**ЛР 8 — веб-интерфейс:** страницы каталога, карточки, форм книги, выдач, «Мои книги» и
-отчётов; вход через форму; поиск и операции без перезагрузки (HTMX); обновление таблицы
-выдач и напоминания читателям в реальном времени (WebSocket/STOMP).
+**ЛР 8 — веб-интерфейс (вариант на Vue):** SPA на Vue 3 — каталог с поиском при вводе и пагинацией,
+карточка, формы книги, выдачи, «Мои книги», отчёты; вход по JWT с обновлением токена; меню и
+маршруты по ролям; обновление таблицы выдач и напоминания читателям в реальном времени (WebSocket/STOMP по JWT).
 
 **ЛР 9 — эксплуатация:** образ Docker и запуск всей системы через Compose (PostgreSQL, приложение,
-Prometheus, Grafana) с healthcheck и томами; профили dev/prod; типизированная проверяемая конфигурация
+фронтенд в nginx, Prometheus, Grafana) с healthcheck и томами; профили dev/prod; типизированная проверяемая конфигурация
 `AppProperties`; Actuator (health с пробами, info, metrics); бизнес-метрики выдач и Open Library;
 идентификатор запроса во всех ответах и строках журнала, JSON-журнал в prod; корректная остановка;
 панель мониторинга в Grafana.
@@ -195,13 +146,14 @@ Prometheus, Grafana) с healthcheck и томами; профили dev/prod; т
 - бронирование книг: очередь, закрепление экземпляра на 3 дня, уведомление по WebSocket, ночное снятие истёкших закреплений, отмена брони, очереди у библиотекаря;
 - штрафы за просрочку: точные суммы в `BigDecimal`, шестое правило выдачи, оплата, отчёт по месяцам;
 - журнал действий пользователей с фильтрами и страницей администратора;
+- экраны на Vue для броней, штрафов, отчёта по штрафам и журнала;
 - оптимистическая блокировка выдач, броней и штрафов;
 - строгие пакеты по слоям, сборка без предупреждений компилятора, покрытие строк ≥ 70 %.
 
 ## Технологии и версии
 
 
-Версии — из `mvn dependency:list` собранного проекта. В ЛР 10 новых зависимостей нет.
+Версии — из `mvn dependency:list` собранного проекта и `frontend/package-lock.json`. В ЛР 10 новых зависимостей нет; Thymeleaf, HTMX и WebJars из обычной ЛР 10 удалены.
 
 | Компонент | Версия | Зачем |
 |---|---|---|
@@ -225,13 +177,8 @@ Prometheus, Grafana) с healthcheck и томами; профили dev/prod; т
 | `maven-compiler-plugin` | 3.15.0 | ЛР 10: `-Xlint:all` + `failOnWarning` — предупреждение ломает сборку |
 | PostgreSQL (Docker) | 17 | база данных |
 | Open Library API | — | внешний сервис `https://openlibrary.org/isbn/{isbn}.json` |
-| `spring-boot-starter-thymeleaf` | Thymeleaf 3.1 | серверные HTML-шаблоны (ЛР 8) |
-| `thymeleaf-extras-springsecurity6` | 3.1.5.RELEASE | `sec:authorize`, `sec:authentication` в шаблонах |
-| `htmx.org` (WebJar) | 2.0.11 | частичное обновление страниц |
 | `spring-boot-starter-websocket` | 4.1.2 | WebSocket + STOMP, простой брокер |
 | `spring-security-messaging` | 7.1.2 | права на STOMP-сообщения (`@EnableWebSocketSecurity`) |
-| `@stomp/stompjs` (WebJar `stomp__stompjs`) | 7.3.0 | STOMP-клиент в браузере |
-| `webjars-locator-lite` | 1.1.5 | пути `/webjars/...` без номера версии |
 | `spring-boot-starter-actuator` (ЛР 9) | 4.1.2 | health, info, metrics, probes |
 | `micrometer-registry-prometheus` (ЛР 9) | Micrometer 1.17.2 | `/actuator/prometheus` |
 | Hibernate Validator | 9.1.5.Final | ограничения `AppProperties` (`@DurationMin`, `@URL`) |
@@ -240,49 +187,60 @@ Prometheus, Grafana) с healthcheck и томами; профили dev/prod; т
 | `prom/prometheus` (ЛР 9) | v3.5.0 | сбор метрик |
 | `grafana/grafana` (ЛР 9) | 12.1.1 | панель мониторинга |
 | Docker Compose | v2+ (проверено v5.6.1) | запуск всей системы |
+| **Фронтенд:** Vue | 3.5 | компоненты, реактивность (`ref`, `computed`) |
+| Vue Router | 5.7 | маршруты и проверка ролей перед переходом |
+| Pinia | 4.1 | хранилища: вход, уведомления, WebSocket |
+| `@stomp/stompjs` | 7.5 | STOMP-клиент (одно подключение на приложение) |
+| Vite / Vitest | 8.4 / 5.1 | сборка и dev-сервер / тесты логики |
+| `@fontsource` Unbounded, Golos Text | — | шрифты интерфейса |
+| `node:24-alpine` → `nginxinc/nginx-unprivileged:1.29-alpine` | — | сборка SPA / раздача и прокси `/api`, `/ws` |
 
 ## Архитектура
 
 ```mermaid
 flowchart LR
-    user[Браузер / curl] -->|:8080| RID
+    browser[Браузер] -->|":8093"| WEBC["контейнер web: nginx<br/>SPA на Vue"]
+    WEBC -->|"/api, /ws"| RID
+    user[curl] -->|":8094"| RID
     subgraph app["контейнер app (prod, uid 10001)"]
-        RID[RequestIdFilter<br/>X-Request-Id → MDC,<br/>строка журнала] --> SEC
+        RID["RequestIdFilter<br/>X-Request-Id → MDC"] --> SEC
         subgraph SEC[Spring Security]
             API["API-цепочка @Order(1)<br/>/api/**, /actuator/**: JWT"]
-            WEB["веб-цепочка @Order(2)<br/>formLogin, сессия, CSRF"]
+            SPA["цепочка @Order(2)<br/>/ws, /error: stateless"]
         end
-        SEC --> CTRL[web: REST- и Page-контроллеры, @Valid]
-        CTRL --> SVC[service: LibraryService, ReservationService,<br/>FineService, AuditService, LoanMetrics …]
-        SVC --> REPO[repository: Spring Data JPA, JdbcClient]
-        SVC --> OLC[OpenLibraryClient<br/>кэш, повторы, Timer]
-        CTRL -.ошибки.-> EH[ApiExceptionHandler<br/>ProblemDetail + requestId]
-        MGMT["Actuator :9091<br/>health, info, metrics, prometheus"]
+        SEC --> CTRL["web: REST-контроллеры, @Valid"]
+        CTRL --> SVC["service: LibraryService, ReservationService,<br/>FineService, AuditService, LoanMetrics …"]
+        SVC --> REPO["repository: Spring Data JPA, JdbcClient"]
+        SVC --> OLC["OpenLibraryClient<br/>кэш, повторы, Timer"]
+        SVC -.AFTER_COMMIT.-> STOMP["STOMP-брокер<br/>/topic/loans, /user/queue/notifications"]
+        CTRL -.ошибки.-> EH["ApiExceptionHandler<br/>ProblemDetail + requestId"]
+        MGMT["Actuator :9091"]
     end
-    REPO --> DB[(db: PostgreSQL 17<br/>том library-db-data)]
-    SVC --> FS[(том library-storage<br/>covers/, reports/)]
-    OLC --> OL[(openlibrary.org)]
-    PROM[prometheus :9090] -->|15 с| MGMT
-    GRAF[grafana :3000] --> PROM
-    HC[healthcheck Compose] -->|readiness| MGMT
+    STOMP -.WebSocket.-> WEBC
+    REPO --> DB[("db: PostgreSQL 17<br/>том library-db-data")]
+    SVC --> FS[("том library-storage<br/>covers/, reports/")]
+    OLC --> OL[("openlibrary.org")]
+    PROM["prometheus"] -->|"15 с"| MGMT
+    GRAF["grafana"] --> PROM
 ```
 
-**Путь запроса:** `RequestIdFilter` (идентификатор, таймер) → Spring Security (API-цепочка с JWT для
-`/api/**` и `/actuator/**`, веб-цепочка с формой входа и CSRF для страниц; фильтр `rememberUser()`
+**Путь запроса:** SPA (`frontend/src/api/http.js` добавляет `Authorization: Bearer`) → nginx → `RequestIdFilter` (идентификатор, таймер) → Spring Security (API-цепочка с JWT для
+`/api/**` и `/actuator/**`; stateless-цепочка для `/ws` — пользователь WebSocket проверяется по JWT в кадре STOMP CONNECT; фильтр `rememberUser()`
 запоминает имя для журнала) → контроллер → валидация `@Valid` → сервис (`@PreAuthorize`, транзакция,
 блокировка строки книги при выдаче, брони и возврате, **запись в `audit_log` в той же транзакции**, метрики и
 уведомления после фиксации) → репозиторий → PostgreSQL / Open Library
-через кэш и повторы / файлы → ответ; ошибка → `ApiExceptionHandler` → ProblemDetail с `requestId` (API)
-или HTML-страница (веб) → строка журнала «метод путь код мс requestId user».
+через кэш и повторы / файлы → ответ; ошибка → `ApiExceptionHandler` → ProblemDetail с `requestId` (интерфейс показывает `detail`)
+→ строка журнала «метод путь код мс requestId user».
 
 | Пакет | Назначение |
 |---|---|
 | `kg.course.library` | только `LibraryApplication` (точка входа) |
-| `kg.course.library.config` | `AppProperties`, `SecurityConfig`, `OpenApiConfig`, `LibraryConfig` (`Clock`), `OpenLibraryConfig`, `BackgroundConfig`, `WebSocketConfig`, `WebSocketSecurityConfig` |
+| `kg.course.library.config` | `AppProperties`, `SecurityConfig`, `OpenApiConfig`, `LibraryConfig` (`Clock`), `OpenLibraryConfig`, `BackgroundConfig`, `WebSocketConfig`, `WebSocketSecurityConfig`, `StompJwtAuthenticationInterceptor` |
 | `kg.course.library.entity` | JPA-сущности и значения: `Book`, `Author`, `Reader`, `Loan`, `Person`, `User`, `Role`, `RefreshToken`, `Isbn`, `ReaderCategory`; **ЛР 10:** `Reservation`, `ReservationStatus`, `Fine`, `AuditEntry`, `AuditAction` |
 | `kg.course.library.repository` | Spring Data репозитории, `Specification`, `ReportRepository` (`JdbcClient`); **ЛР 10:** `ReservationRepository`, `FineRepository`, `AuditRepository` |
 | `kg.course.library.service` | `LibraryService` (6 правил выдачи), `PersonService`, JWT и вход, Open Library, файлы, отчёты (`ReportService`), события и напоминания, метрики, исключения; **ЛР 10:** `ReservationService`, `ReservationExpiryJob`, `ReservationNotifier`, `FineService`, `AuditService` |
-| `kg.course.library.web` | REST- и Page-контроллеры, DTO, `ApiExceptionHandler`, `RequestIdFilter`; **ЛР 10:** `ReservationController`, `FineController`, `AuditPageController`, `/api/admin/audit` в `AdminController` |
+| `kg.course.library.web` | REST-контроллеры, DTO, `ApiExceptionHandler`, `RequestIdFilter`; **ЛР 10:** `ReservationController`, `FineController`, `/api/admin/audit` в `AdminController`, `/api/me/reservations`, `/api/me/fines` в `MeController` |
+| `frontend/` | SPA на Vue 3: `src/views` (страницы), `src/stores` (вход, уведомления, WebSocket), `src/api`, `router.js`, `access.js`, `Dockerfile`, `nginx.conf` |
 
 Контроллеры работают только с сервисами (`ReportService` между контроллерами отчётов и `ReportRepository`).
 
@@ -292,9 +250,9 @@ flowchart LR
 library/
 ├── Dockerfile                      # ЛР 9: многоэтапная сборка (21-jdk → 21-jre-alpine), слои, uid 10001
 ├── .dockerignore                   # ЛР 9: target, IDE, .env, .git, docs, storage
-├── compose.yaml                    # ЛР 9: db + app + prometheus + grafana, healthcheck, тома, name: library-lab10, TZ=Asia/Bishkek
+├── compose.yaml                    # db + app + web + prometheus + grafana, healthcheck, тома, name: library-lab10-vue, TZ=Asia/Bishkek
 ├── .env.example                    # ЛР 9: все переменные окружения с описанием (.env — не в git)
-├── render.yaml                     # деплой на Render: приложение + PostgreSQL, профили prod,demo
+├── render.yaml                     # из обычной ЛР 10 (деплой бэкенда на Render); в варианте на Vue не используется
 ├── .github/workflows/ci.yml        # CI: ./mvnw verify на каждый push и pull request
 ├── mvnw, mvnw.cmd, .mvn/wrapper/   # ЛР 9: Maven Wrapper (Maven 3.9.11)
 ├── pom.xml                         # зависимости, build-info, -Xlint:all + failOnWarning, JaCoCo ≥ 70 % строк
@@ -305,7 +263,21 @@ library/
 │       └── dashboards/library.json # панель «Библиотека — ЛР 9»
 ├── books.csv                       # каталог для импорта (ЛР 2, POST /api/books/import)
 ├── README.md
-├── docs/lab3 … lab10/              # документация по лабам (lab10: гайд, API, ответы, demo.sh)
+├── frontend/                       # SPA на Vue 3 (вариант на Vue)
+│   ├── Dockerfile, nginx.conf      # node:24 → nginx-unprivileged; SPA fallback, прокси /api и /ws
+│   ├── package.json, vite.config.js
+│   └── src/
+│       ├── main.js, App.vue        # макет, меню по ролям, одно WebSocket-подключение, уведомления
+│       ├── router.js, access.js    # маршруты и правило доступа (ЛР 10: /admin/audit только ADMIN)
+│       ├── api/                    # http.js (JWT, ProblemDetail, refresh), library.js (все эндпоинты)
+│       ├── stores/                 # auth, notices, realtime (Pinia)
+│       ├── views/                  # Catalog, Book, BookForm, Loans, MyLoans, Reports, Audit (ЛР 10), Login, Register …
+│       ├── components/             # BookCover, CopiesMeter, ConfirmDialog, NoticeStack
+│       ├── utils/                  # dates, money (ЛР 10), jwt, spine
+│       ├── styles/main.css         # дизайн-токены
+│       └── logic.test.js           # 9 тестов Vitest
+├── docs/lab3 … lab10/              # документация по лабам (lab10 — обычная ЛР 10 с Thymeleaf)
+├── docs/lab8-vue, lab9-vue, lab10-vue/ # документация варианта на Vue, по файлу на тему
 └── src/
     ├── main/java/kg/course/library/
     │   ├── config/                 # AppProperties, Security, OpenLibrary, Background, WebSocket …
@@ -313,16 +285,15 @@ library/
     │   ├── entity/                 # JPA-сущности; ЛР 10: Reservation, Fine, AuditEntry
     │   ├── repository/             # репозитории и спецификации
     │   ├── service/                # LibraryService; ЛР 10: ReservationService, FineService, AuditService; JWT, Open Library, файлы …
-    │   └── web/                    # REST и страницы, DTO, ApiExceptionHandler, RequestIdFilter
+    │   └── web/                    # REST-контроллеры, DTO, ApiExceptionHandler, RequestIdFilter
     ├── main/resources/
     │   ├── application.properties       # общее: БД, JWT, Open Library, Actuator, graceful (секреты — из env)
     │   ├── application-dev.properties   # ЛР 9: SQL, DEBUG, Swagger
     │   ├── application-prod.properties  # ЛР 9: INFO, без Swagger, порт 9091, JSON-журнал, prometheus
     │   ├── db/migration/V1…V11          # миграции Flyway (ЛР 10: V8 брони, V9 штрафы, V10 журнал, V11 версии)
-    │   └── templates/, static/          # страницы ЛР 8; ЛР 10: admin/audit.html, штрафы и брони на страницах
     └── test/java/kg/course/library/
         ├── config/                 # ЛР 9: AppPropertiesTest, ProfilesIntegrationTest, TestAppProperties
-        ├── web/                    # ЛР 10: ReservationIntegrationTest, FineIntegrationTest, AuditIntegrationTest; страницы, WebSocket …
+        ├── web/                    # ЛР 10: ReservationIntegrationTest, FineIntegrationTest, AuditIntegrationTest; REST, WebSocket …
         ├── service/                # ЛР 10: ReservationServiceTest, FineServiceTest; LibraryServiceTest, LastCopyRaceTest …
         ├── security/               # SecurityMatrixTest, AuthIntegrationTest, …
         └── repository/, entity/    # @DataJpaTest (миграции V1–V11), инварианты
@@ -452,6 +423,7 @@ storage/
 | Docker без sudo | `docker ps` выполняется без ошибки прав |
 | Для разработки и тестов: JDK 21 | `java -version` → `21…` |
 | Maven — не нужен (в проекте `./mvnw`) | `./mvnw -v` → `Apache Maven 3.9.11` |
+| Для разработки фронтенда: Node 24 (для запуска в Docker не нужен) | `node --version` → `v24…` |
 | `openssl` (сгенерировать секрет), `curl`, `jq` (примеры) | `openssl version`, `curl --version`, `jq --version` |
 
 ## Запуск с нуля — пошагово
@@ -459,8 +431,8 @@ storage/
 **1. Клонировать**
 
 ```bash
-git clone git@github.com:Atambek07/JAVA_LAB_10.git
-cd JAVA_LAB_10
+git clone git@github.com:Atambek07/JAVA_LAB_10_VUE.git
+cd JAVA_LAB_10_VUE
 ```
 
 **2. Файл `.env`** (в git не попадает)
@@ -478,19 +450,23 @@ chmod 600 .env
 docker compose up --build -d
 ```
 
-Ожидается (первая сборка ≈ 3–4 минуты, дальше — секунды):
+Ожидается (первая сборка ≈ 3–5 минут, дальше — секунды):
 
 ```
- Container library-lab10-db-1 Healthy
- Container library-lab10-app-1 Started
- Container library-lab10-prometheus-1 Started
- Container library-lab10-grafana-1 Started
+ Container library-lab10-vue-db-1 Healthy
+ Container library-lab10-vue-app-1 Healthy
+ Container library-lab10-vue-web-1 Started
+ Container library-lab10-vue-prometheus-1 Started
+ Container library-lab10-vue-grafana-1 Started
 ```
+
+Открыть интерфейс: <http://localhost:8081> (порт — `WEB_PORT`).
 
 **4. Проверить, что всё поднялось**
 
 ```bash
-docker compose ps                     # app и db — (healthy)
+docker compose ps                     # db, app, web — (healthy)
+curl -s -o /dev/null -w '%{http_code}\n' localhost:8081/books       # 200 (SPA из nginx)
 curl -s 'localhost:8080/api/books?size=1' | jq .totalElements          # 4
 curl -s -o /dev/null -w '%{http_code}\n' localhost:8080/api/readers     # 401 (без токена)
 curl -sI localhost:8080/api/books | grep X-Request-Id                   # X-Request-Id: <uuid>
@@ -509,10 +485,14 @@ export JAVA_HOME=/path/to/jdk-21
 В IntelliJ IDEA: открыть `library/`, Run → `LibraryApplication`; переменные берутся из `.env`
 (или Run Configuration → Environment variables).
 
+Фронтенд в режиме разработки: `cd frontend && npm ci && npm run dev` → <http://localhost:5173>
+(Vite пересылает `/api` и `/ws` на `http://localhost:8080`, адрес меняется переменной `BACKEND_URL`).
+
 **6. Тесты**
 
 ```bash
-./mvnw clean verify     # 387 тестов, JaCoCo (строки ≥ 70 %); нужен запущенный Docker (Testcontainers)
+./mvnw clean verify     # 354 теста, JaCoCo (строки ≥ 70 %); нужен запущенный Docker (Testcontainers)
+cd frontend && npm ci && npm test   # 9 тестов фронтенда
 ```
 
 **7. Остановка**
@@ -532,12 +512,14 @@ docker compose down     # удалить контейнеры, тома оста
 | `JWT_SECRET` → `app.jwt.secret` | **да** | — | ключ HMAC SHA-256, ≥ 32 символов |
 | `ADMIN_USERNAME`, `ADMIN_PASSWORD` → `app.admin.*` | **да** | — | администратор, создаётся при старте |
 | `APP_PORT` | нет | `8080` | хост-порт приложения |
+| **`WEB_PORT`** (Vue) | нет | `8081` | хост-порт интерфейса (nginx) |
+| **`APP_WEB_ALLOWED_ORIGINS`** → `app.web.allowed-origins` (Vue) | нет | `http://localhost:8081,http://127.0.0.1:8081` (Compose), `http://localhost:5173,…` (локально) | адреса страниц, с которых браузеру разрешено открывать WebSocket `/ws`; должен совпадать с адресом интерфейса |
 | `SPRING_PROFILES_ACTIVE` | нет | `dev` (локально), `prod` (контейнер) | профиль; задаётся настоящей переменной окружения, не через `.env` |
 | `APP_STORAGE_DIR` → `app.storage.dir` | нет | `./storage`, в контейнере `/app/storage` | обложки и отчёты |
 | `APP_OVERDUE_CRON` → `app.reports.overdue-cron` | нет | `0 0 8 * * *` | отчёт о просрочках (cron Spring) |
 | `APP_DUE_SOON_CRON` → `app.notifications.due-soon-cron` | нет | `0 0 9 * * *` | напоминания читателям |
 | **`APP_RESERVATION_EXPIRY_CRON`** → `app.reservations.expiry-cron` (ЛР 10) | нет | `0 0 1 * * *` | снятие истёкших закреплений броней |
-| `DEMO_PASSWORD` → `app.demo.password` | **да** в профиле `demo` | — | пароль публичных демо-учёток живого стенда |
+| `DEMO_PASSWORD` → `app.demo.password` | **да** в профиле `demo` | — | пароль демо-учёток профиля `demo` (из обычной ЛР 10; в Compose не включается) |
 | `APP_DEMO_RESTORE_CRON` → `app.demo.restore-cron` | нет | `0 0 3 * * *` | ночное восстановление демо-состояния (профиль `demo`) |
 | **`app.reservations.hold-days`** (ЛР 10) | — | `3` | срок закрепления: день возврата и ещё `hold-days − 1` дней (1–30) |
 | **`TZ`** (ЛР 10, Compose) | нет | `Asia/Bishkek` | часовой пояс приложения в контейнере: «сегодня» для выдач, сроков и штрафов |
@@ -556,10 +538,9 @@ docker compose down     # удалить контейнеры, тома оста
 Все параметры `app.*` проверяются при старте (`AppProperties`): неверное значение — приложение не
 стартует и пишет имя параметра и причину. Значения секретов в документации не приводятся.
 
-**Профиль `demo`** (только живой стенд, `SPRING_PROFILES_ACTIVE=prod,demo`): `DemoDataInitializer` создаёт учётки `librarian`, `reader`, `reader2` и книгу «Чистый код» (1 экземпляр, выдан `reader2`), на странице входа показывает учётки; каждую ночь восстанавливает это состояние (выдача с подходящим сроком возвращается заранее, без штрафа). Локально и в Compose не включается.
+**Профиль `demo`** (`SPRING_PROFILES_ACTIVE=prod,demo`, перенесён из обычной ЛР 10): `DemoDataInitializer` создаёт учётки `librarian`, `reader`, `reader2` и книгу «Чистый код» (1 экземпляр, выдан `reader2`) и каждую ночь восстанавливает это состояние. Локально и в Compose не включается.
 
-**Профили.** `dev` (по умолчанию): SQL в журнал, DEBUG для `kg.course.library`, Swagger, шаблоны без
-кэша, Actuator на 8080. `prod` (контейнер): без SQL, INFO, без Swagger и `/v3/api-docs`, JSON-журнал,
+**Профили.** `dev` (по умолчанию): SQL в журнал, DEBUG для `kg.course.library`, Swagger, Actuator на 8080. `prod` (контейнер): без SQL, INFO, без Swagger и `/v3/api-docs`, JSON-журнал,
 Actuator на 9091 с `prometheus`. Профиль prod предназначен только для контейнера: вне Docker порт 9091
 слушал бы все интерфейсы.
 
@@ -567,16 +548,19 @@ Actuator на 9091 с `prometheus`. Профиль prod предназначен
 
 | Что | Адрес |
 |---|---|
-| Веб-интерфейс | <http://localhost:8080/books> (вход — <http://localhost:8080/login>) |
-| REST API | `http://localhost:8080/api/...` |
+| Веб-интерфейс (Vue в nginx) | <http://localhost:8081/books> (вход — `/login`, регистрация — `/register`) |
+| REST API напрямую | `http://localhost:8080/api/...` |
+| REST API через nginx (так ходит SPA) | `http://localhost:8081/api/...` |
 | Swagger UI / OpenAPI (только dev) | <http://localhost:8080/swagger-ui.html>, <http://localhost:8080/v3/api-docs> |
 | Actuator (prod, внутри сети Compose) | `docker compose exec -T app wget -qO- localhost:9091/actuator/health` (`/health/liveness`, `/health/readiness`, `/info`, `/metrics`, `/prometheus`) |
 | Actuator (dev) | <http://localhost:8080/actuator/health> |
 | Prometheus | <http://localhost:9090> (цели — `/targets`) |
 | Grafana | <http://localhost:3000> → Dashboards → Библиотека → «Библиотека — ЛР 9» |
-| WebSocket (STOMP) | `ws://localhost:8080/ws`: `/topic/loans`, `/user/queue/notifications` |
-| Обложка книги | `http://localhost:8080/api/books/{isbn}/cover` (`?size=small`) |
+| WebSocket (STOMP, JWT в CONNECT) | `ws://localhost:8081/ws` через nginx: `/topic/loans`, `/user/queue/notifications` |
+| Обложка книги | `http://localhost:8081/api/books/{isbn}/cover` (`?size=small`) |
 | Внешний сервис | `https://openlibrary.org/isbn/{isbn}.json` |
+
+Порты — умолчания из `.env.example`; на компьютере автора они сдвинуты (интерфейс 8093, API 8094), потому что одновременно запущены стеки других лаб.
 
 ## Роли и права доступа
 
@@ -602,7 +586,7 @@ Actuator на 9091 с `prometheus`. Профиль prod предназначен
 | остальные пути | 401 | ✅ (404, если пути нет) | ✅ | ✅ |
 
 **Учётные записи для демонстрации.** На пустой БД готовых учёток нет, их создаёт скрипт
-`docs/lab10/demo.sh` (суффикс задаётся переменной `SUFFIX`, по умолчанию — 4 цифры времени):
+`docs/lab10-vue/demo.sh` (суффикс задаётся переменной `SUFFIX`, по умолчанию — 4 цифры времени):
 
 | Учётная запись | Роль | Пароль | Откуда |
 |---|---|---|---|
@@ -613,7 +597,7 @@ Actuator на 9091 с `prometheus`. Профиль prod предназначен
 
 Читатели R-00001…R-00003 из начальных данных (V2) учётных записей не имеют.
 
-На живом стенде (Render, профиль `demo`) учётки уже есть: `librarian`, `reader`, `reader2`, пароль `Demo12345`.
+Набор демо-данных с бронями и штрафами для показа хранится у автора локально (`docs/lab10-vue/08_ЗАДАНИЕ_6_ДЕМОНСТРАЦИЯ.md`, вариант Б); в репозиторий учётки с паролями не попадают.
 
 **Как получить токен:**
 
@@ -624,18 +608,17 @@ curl localhost:8080/api/readers -H "Authorization: Bearer $TOKEN"
 docker compose exec -T app wget -qO- --header "Authorization: Bearer $TOKEN" localhost:9091/actuator/info
 ```
 
-**Веб-страницы.** Без входа защищённая страница перенаправляет на `/login`, без прав — страница 403.
+**Веб-страницы (Vue).** Маршрут с ролями проверяется перед переходом (`router.js` + `access.js`): без входа — на `/login` с возвратом, без прав — страница 403. Это удобство интерфейса; настоящая проверка — на сервере (401/403 из API). Пункты меню и кнопки, недоступные роли, не выводятся.
 
 | Страница | Аноним | READER | LIBRARIAN | ADMIN |
 |---|:-:|:-:|:-:|:-:|
-| `/login`, `/books`, `/books/{isbn}` | ✅ | ✅ | ✅ | ✅ |
-| **ЛР 10:** `/register` (регистрация читателя, ссылка со страницы входа) | ✅ | → `/books` | → `/books` | → `/books` |
+| `/login`, `/register` | ✅ | → `/books` | → `/books` | → `/books` |
+| `/books`, `/books/{isbn}` | ✅ | ✅ (ЛР 10: «Забронировать», своя бронь) | ✅ (ЛР 10: очередь, «Загрузить обложку») | ✅ |
 | `/books/new`, `/books/{isbn}/edit`, удаление | → вход | 403 | ✅ | ✅ |
 | `/loans` (ЛР 10: + неоплаченные штрафы, «Отметить оплату»), `/reports` (+ штрафы по месяцам) | → вход | 403 | ✅ | ✅ |
-| `/me/loans` (ЛР 10: + «Мои штрафы», «Мои брони», отмена брони) | → вход | ✅ | 403 | 403 |
-| **ЛР 10:** кнопка «Забронировать» на `/books/{isbn}` (`POST /books/{isbn}/reserve`) | — | ✅ | — | — |
-| **ЛР 10:** `/admin/audit` (журнал действий, пункт меню «Журнал») | → вход | 403 | 403 | ✅ |
-| `/ws`: `/topic/loans` / `/user/queue/notifications` | → вход | — / ✅ | ✅ / — | ✅ / — |
+| `/me/loans` (ЛР 10: + брони с отменой, штрафы) | → вход | ✅ | 403 | 403 |
+| **ЛР 10:** `/admin/audit` (журнал, пункт меню «Журнал») | → вход | 403 | 403 | ✅ |
+| `/ws`: `/topic/loans` / `/user/queue/notifications` | — | — / ✅ | ✅ / — | ✅ / — |
 
 ## API
 
@@ -660,6 +643,7 @@ docker compose exec -T app wget -qO- --header "Authorization: Bearer $TOKEN" loc
 | **GET** | **`/api/admin/audit?username&action&from&to&page&size`** (ЛР 10) | ADMIN | — | 200 | 400, 401, 403 |
 | GET | `/api/books?q&page&size&sort` | все | — | 200 | 400 |
 | GET | `/api/books/search?title&author&yearFrom&yearTo&available` | все | — | 200 | 400 |
+| **GET** | **`/api/books/catalog?title&author&page&size&sort`** (Vue) | все | — | 200 | 400 |
 | GET | `/api/books/{isbn}` | все | — | 200 | 400, 404 |
 | POST | `/api/books` | LIBRARIAN, ADMIN | `isbn, title, authors[], year, copies` | 201 | 400, 401, 403, 409 |
 | PUT | `/api/books/{isbn}` | LIBRARIAN, ADMIN | `title, year, copies, version` | 200 | 400, 401, 403, 404, 409 |
@@ -695,8 +679,7 @@ docker compose exec -T app wget -qO- --header "Authorization: Bearer $TOKEN" loc
 | **GET** | **`/actuator/metrics`, `/actuator/metrics/{name}?tag=k:v`** (ЛР 9) | ADMIN | — | 200 | 401, 403, 404 |
 | **GET** | **`/actuator/prometheus`** (ЛР 9, порт 9091) | все на порту управления | — | 200 | 401 на основном порту |
 
-Каждый ответ содержит заголовок `X-Request-Id`. Основные сценарии ЛР 10 (ответы сняты с контейнера
-2026-12-08, порт 8090 на машине автора; токены получены входом `POST /api/auth/login`):
+Каждый ответ содержит заголовок `X-Request-Id`. Основные сценарии ЛР 10 (ответы сняты с контейнера обычной ЛР 10 2026-12-08; бэкенд варианта на Vue тот же, прогон `docs/lab10-vue/demo.sh` 13.12.2026 дал те же коды и тела; токены получены входом `POST /api/auth/login`):
 
 ```bash
 B=http://localhost:8080          # APP_PORT из .env
@@ -781,7 +764,7 @@ Prometheus) — там же, разделы 15–17.
 | **`FineServiceTest`** (ЛР 10) | unit + Mockito, `@ParameterizedTest` | 12 | ставки категорий, начисление, оплата, 404, повторная, фильтры |
 | **`FineIntegrationTest`** (ЛР 10) | `@SpringBootTest` + Testcontainers | 2 | возврат с просрочкой → штраф → 409 → оплата → выдача; отчёт по месяцам; возврат в срок |
 | **`AuditIntegrationTest`** (ЛР 10) | `@SpringBootTest` + Testcontainers | 1 | все действия и авторы записей, **откат пакетной выдачи — записей нет**, фильтры, 400/403, страница |
-| `AppPropertiesTest` (ЛР 9) | `ApplicationContextRunner` | 6 | связывание всех `app.*`, отказ при пустом/коротком секрете, пустом пароле, неверном cron, URL, тайм-ауте; секреты не в `toString` и не в сообщении |
+| `AppPropertiesTest` (ЛР 9) | `ApplicationContextRunner` | 7 | связывание всех `app.*`, отказ при пустом/коротком секрете, пустом пароле, неверном cron, URL, тайм-ауте; секреты не в `toString` и не в сообщении |
 | `ProfilesIntegrationTest` (ЛР 9) | 2 контекста + Testcontainers | 2 | dev: SQL, DEBUG, Swagger 200, graceful 20 с; prod: без SQL, INFO, ECS, Swagger 404 |
 | `OperationsIntegrationTest` (ЛР 9) | `@SpringBootTest` + MockMvc + Testcontainers | 15 | health с деталями и без, readiness без Open Library, info, отказы в ProblemDetail, метрики через REST, `X-Request-Id`, requestId в 400/401/403/404, строка журнала, секреты не пишутся |
 | `ManagementPortIntegrationTest` (ЛР 9) | `RANDOM_PORT`, `management.server.port=0` | 5 | Actuator только на порту управления, правила безопасности там же, prometheus без токена только там |
@@ -799,65 +782,48 @@ Prometheus) — там же, разделы 15–17.
 | `BookFilesIntegrationTest` | `@SpringBootTest(RANDOM_PORT)` + Testcontainers | 8 | обложки, 415, 404, 413 на Tomcat, импорт, миниатюра в фоне |
 | `OverdueReportServiceTest` | unit + `@TempDir` | 9 | формат отчёта, список, 6 вариантов обхода каталогов |
 | `ReportFilesControllerTest` | `@WebMvcTest` | 4 | список и скачивание, обход, 404 |
-| `SecurityMatrixTest` | `@ParameterizedTest` + `@CsvSource` | 91 | матрица «роль — эндпоинт — код» (ЛР 10: + журнал, штрафы, брони) |
+| `SecurityMatrixTest` | `@ParameterizedTest` + `@CsvSource` | 92 | матрица «роль — эндпоинт — код» (ЛР 10: + журнал, штрафы, брони; Vue: `/api/books/catalog`) |
 | `AuthIntegrationTest` | `@SpringBootTest` + настоящие JWT | 22 | вход, токены, 401/403, владелец выдачи, refresh/logout |
 | `LibraryServiceTest` | unit + Mockito | 18 | шесть правил выдачи, возврат, правка и удаление книги с учётом броней (ЛР 10), метрики |
 | `BookControllerTest` | `@WebMvcTest` | 10 | контроллер книг, ProblemDetail |
 | `RepositoryTest` | `@DataJpaTest` + Testcontainers | 20 | репозитории, миграции V1–V11 |
-| `LibraryApiIntegrationTest` | `@SpringBootTest` + Testcontainers | 24 | сценарии REST ЛР 3–5 |
+| `LibraryApiIntegrationTest` | `@SpringBootTest` + Testcontainers | 25 | сценарии REST ЛР 3–5; Vue: каталог ищет по части имени автора, `/search` — по точному |
 | `EntitiesValidationTest` | unit | 20 | инварианты сущностей |
-| `WebPagesIntegrationTest` | `@SpringBootTest` + MockMvc + Testcontainers | 29 | каталог, HTMX-фрагменты, формы, PRG, конфликт версий, выдачи, «Мои книги», отчёты, напоминание; ЛР 10: штрафы на страницах, «Отметить оплату», веб-регистрация (успех, ошибки полей, занятое имя, CSRF) |
-| `WebSecurityIntegrationTest` | `@SpringBootTest(RANDOM_PORT)` | 9 | вход через форму, сессия, CSRF, меню по ролям, страницы 403/404, API без сессии |
-| `WebSocketIntegrationTest` | `@SpringBootTest(RANDOM_PORT)` + STOMP-клиент | 4 | `/topic/loans` после фиксации, читателю тема закрыта, личная очередь только владельцу, `/ws` без входа |
+| `WebSocketIntegrationTest` | `@SpringBootTest(RANDOM_PORT)` + STOMP-клиент | 6 | `/topic/loans` после фиксации, читателю тема закрыта, личная очередь только владельцу, CONNECT без JWT отклоняется, рукопожатие с чужого адреса отклоняется |
 | `DueSoonNotifierTest` | unit + Mockito | 1 | напоминание только читателю с учётной записью |
 | `JwtRolesConverterTest`, `AdminInitializerTest` | unit | 1 + 3 | роли в JWT, администратор при старте |
 | `BookCsvImporterTest` | unit | 1 | разбор CSV формата ЛР 2 (перенесён из тестов ЛР 1–2) |
-| `DemoDataInitializerIntegrationTest` | `@SpringBootTest` + профиль `demo` + Testcontainers | 2 | демо-учётки и выданная книга при старте, блок на странице входа, настоящий вход `reader` и бронь, повторное восстановление без дублей, досрочный возврат без штрафа |
-| **Итого** | | **387** | |
+| `DemoDataInitializerIntegrationTest` | `@SpringBootTest` + профиль `demo` + Testcontainers | 2 | демо-учётки и выданная книга при старте, настоящий вход `reader` и бронь, повторное восстановление без дублей, досрочный возврат без штрафа |
+| **Итого бэкенд** | | **354** | |
+| `frontend/src/logic.test.js` | Vitest | 9 | разбор JWT, цвет корешка, доступ к маршрутам по ролям (в т. ч. журнал только ADMIN), даты и склонения, формат денег |
 
-Покрытие (JaCoCo): строки **91,0 %**, ветви 76,6 %; порог ЛР 10 — **70 % строк** (и 60 % инструкций и
-ветвей). По пакетам: `entity` 90,8 %, `repository` 99,1 %, `service` 91,9 %, `web` 88,4 % строк. Отчёт: `target/site/jacoco/index.html`. Open Library в тестах не вызывается
-(`MockRestServiceServer`, `@MockitoBean`); в surefire заданы тестовые `JWT_SECRET`, `ADMIN_*`, `DB_PASSWORD`.
+Покрытие (JaCoCo): строки **92,0 %** (1516 из 1648); порог ЛР 10 — **70 % строк** (и 60 % инструкций и
+ветвей). По пакетам: `entity` 90,2 %, `repository` 99,1 %, `service` 91,7 %, `web` 92,5 % строк. Отчёт: `target/site/jacoco/index.html`. Open Library в тестах не вызывается
+(`MockRestServiceServer`, `@MockitoBean`); в surefire заданы тестовые `JWT_SECRET`, `ADMIN_*`, `DB_PASSWORD` и тайм-аут соединения с БД 10 с (на загруженной машине 3 с не хватало Flyway при старте контекста).
 
 ## Сценарий проверки лабы (демонстрация)
 
-> Как объяснить преподавателю, что сделано и как это работает, — в [`docs/lab10/LAB10_DEFENSE.md`](docs/lab10/LAB10_DEFENSE.md).
+> Как объяснить преподавателю, что сделано и как это работает, — [`docs/lab10-vue/11_КАК_ОБЪЯСНИТЬ_ПРЕПОДАВАТЕЛЮ.md`](docs/lab10-vue/11_КАК_ОБЪЯСНИТЬ_ПРЕПОДАВАТЕЛЮ.md).
+> Полная таблица «шаг → команда → ожидаемый результат» с результатами реального прогона — [`docs/lab10-vue/08_ЗАДАНИЕ_6_ДЕМОНСТРАЦИЯ.md`](docs/lab10-vue/08_ЗАДАНИЕ_6_ДЕМОНСТРАЦИЯ.md).
 
 Это задание 6 методички. Нужен Docker, время — 5–10 минут, команды выполняются в папке проекта.
-Подробная таблица «шаг → команда → ожидаемый результат» — в главе 9 руководства
-[`docs/lab10/LAB10_COMPLETE_GUIDE.md`](docs/lab10/LAB10_COMPLETE_GUIDE.md). Реальные ответы — в
-[`docs/lab10/API_EXAMPLES.md`](docs/lab10/API_EXAMPLES.md), разделы 22–25.
 
 1. **Пустая БД.**
    ```bash
    cp .env.example .env   # заполнить секреты
    docker compose up --build -d
-   docker compose ps
+   docker compose ps      # db, app, web — (healthy)
    ```
-   Ожидается: `db` и `app` в состоянии `(healthy)`. Если стек уже запускался, для пустой БД возьмите другое имя проекта Compose: `COMPOSE_PROJECT_NAME=library-demo docker compose up --build -d`.
-2. **Весь REST-сценарий одной командой:** `bash docs/lab10/demo.sh`. Скрипт выполняет шаги 3–7 и печатает код и тело каждого ответа. На шаге с возвратом он ждёт Enter, чтобы вы успели открыть браузер (шаг 5).
-3. **Регистрация и вход.** Регистрируются читатели `alice…` и `bob…` (201), администратор входит и создаёт библиотекаря (201), библиотекарь входит. В браузере то же самое делается так: «Регистрация» → форма → вход с номером билета (раздел «Скриншоты интерфейса»).
-4. **Книга с обложкой и Open Library.** Ожидается:
-   - `POST /api/books` — 201;
-   - `PUT …/cover` — 204, затем `GET …/cover` — 200 `image/png`;
-   - `GET /api/books/9780134685991/details` — 200 со сведениями. Если Open Library недоступна, будет 502 ProblemDetail.
-5. **Бронь и уведомление.**
-   - Книга выдана alice (201), выдача bob — 409 «Нет свободных экземпляров», bob бронирует (201, `WAITING`).
-   - В браузере откройте `http://localhost:8080/login`, войдите как bob и перейдите на «Мои книги», затем нажмите Enter в терминале.
-   - Возврат книги → у bob **сразу всплывает** «Книга «Effective Java» закреплена за вами до … включительно».
-   - Выдача alice — 409 «закреплены за читателями из очереди броней», выдача bob — 201.
-6. **Штраф.**
-   - Возврат просроченной выдачи → `GET /api/me/fines` показывает `daysOverdue: 11`, `amount: 55.00`.
-   - Выдача — 409 «есть неоплаченные штрафы».
-   - Оплата: читатель получает 403, библиотекарь — 200. После этого выдача снова проходит (201).
-   - В браузере: «Мои книги» показывает штраф, «Выдачи» — кнопку «Отметить оплату».
-7. **Отчёты, журнал, метрики, состояние.**
-   - `GET /api/reports/fines?year=2026` — 12 месяцев с итогами.
-   - `GET /api/admin/audit` — записи с пользователями (библиотекарю — 403). Браузер, вход администратора: «Журнал» с фильтрами.
-   - `…/actuator/metrics/library.loans.rejected?tag=reason:unpaid_fines` — `1.0`.
-   - `…/actuator/health/readiness` — `UP`, `…/actuator/info` — версия и время сборки.
-   - Grafana: `http://localhost:3000`.
-8. **Качество:** `./mvnw clean verify` → 387 тестов, `BUILD SUCCESS`, «All coverage checks have been met».
+   Если стек уже запускался, для пустой БД — другое имя проекта Compose: `COMPOSE_PROJECT_NAME=library-demo docker compose up --build -d`.
+2. **Весь REST-сценарий одной командой:** `bash docs/lab10-vue/demo.sh` — регистрация, вход админа и библиотекаря, книга с обложкой и Open Library, выдача, бронь, возврат и закрепление, штраф, отказ, оплата, отчёты, журнал, метрики, health. Перед возвратом скрипт ждёт Enter, чтобы открыть браузер.
+3. **В браузере** (<http://localhost:8081>), два окна — читатель и библиотекарь:
+   - читатель: «Регистрация» → вход; карточка книги без свободных экземпляров → «Забронировать» → «1 место в очереди»;
+   - библиотекарь: «Каталог» → «Добавить книгу» → карточка → «Загрузить обложку»; «Выдачи» → выдать, затем «Принять» у книги, на которую есть бронь;
+   - у читателя **сразу** всплывает «Книга … закреплена за вами до …», на «Мои книги» бронь зелёная «Отложена для вас до …»;
+   - возврат просроченной книги → «начислен штраф»; выдача этому читателю → «есть неоплаченные штрафы»; «Отметить оплату» → выдача проходит;
+   - «Отчёты» → «Штрафы за год»; вход администратора → «Журнал» → фильтр по действию.
+4. **Метрики и состояние:** `docker compose exec -T app wget -qO- localhost:9091/actuator/health/readiness` → `UP`; Grafana <http://localhost:3000>.
+5. **Качество:** `./mvnw clean verify` → 354 теста, `BUILD SUCCESS`, «All coverage checks have been met»; `cd frontend && npm test` → 9 тестов.
 
 ## Решение проблем
 
@@ -880,6 +846,10 @@ Prometheus) — там же, разделы 15–17.
 | `GET …/details` → 502 `Open Library недоступен` при локальном запуске | DNS хоста не разрешает `openlibrary.org` (в контейнере работает): `-Djdk.net.hosts.file` (см. `docs/lab7`) |
 | 401 на всех запросах с токеном | токен истёк (15 мин) — новый `POST /api/auth/login` или `/api/auth/refresh` |
 | `GET …/details` → 502 `Open Library недоступен: UnresolvedAddressException` в Docker | DNS-сервер хоста не разрешает `openlibrary.org` (SERVFAIL); проверить `resolvectl query openlibrary.org`; сменить DNS или показать 502 как обработку отказа внешнего сервиса |
+| Точка WebSocket в шапке серая, уведомления не приходят | адрес страницы не в `APP_WEB_ALLOWED_ORIGINS`: значение должно совпадать с адресом интерфейса (`http://localhost:${WEB_PORT}`), затем `docker compose up -d app` |
+| `web` не стартует: `dependency failed … app is unhealthy` | сначала починить `app`: `docker compose logs app` |
+| Интерфейс открыт, но после F5 на `/books/…` — 404 | открыт не через nginx (например, `dist/` напрямую); nginx в `frontend/nginx.conf` отдаёт `index.html` для всех путей SPA |
+| `npm run dev`: запросы `/api` → 502/ECONNREFUSED | бэкенд не запущен на `:8080`; задайте `BACKEND_URL=http://localhost:<APP_PORT> npm run dev` |
 | Даты выдач «вчерашние» | контейнер в UTC: в `.env` должен быть `TZ=Asia/Bishkek` (ЛР 10, есть в `.env.example`) |
 | 409 «Свободные экземпляры … закреплены за читателями из очереди броней» | экземпляр ждёт держателя брони 3 дня; выдайте его держателю или дождитесь ночного снятия |
 | `DELETE /api/books/{isbn}` → 409 «есть активные брони» | сначала читатели отменяют брони (или они выполняются/истекают) |
@@ -888,54 +858,39 @@ Prometheus) — там же, разделы 15–17.
 
 ## Документация
 
+**Вариант на Vue** (по файлу на тему, схемы mermaid):
+
 | Файл | О чём |
 |---|---|
-| [`docs/lab10/LAB10_DEFENSE.md`](docs/lab10/LAB10_DEFENSE.md) | **как защитить ЛР 10**: теория с нуля, как работает каждое задание по шагам, план показа, вопросы преподавателя с ответами |
-| [`docs/lab10/HTMX_GUIDE.md`](docs/lab10/HTMX_GUIDE.md) | веб-интерфейс Thymeleaf + HTMX с нуля: теория, каждый атрибут `hx-*`, HTTP-запросы по шагам, CSRF, WebSocket, вопросы на защите |
-| [`docs/lab10/LAB10_COMPLETE_GUIDE.md`](docs/lab10/LAB10_COMPLETE_GUIDE.md) | полное руководство ЛР 10: по главе на задание, решения, миграции, тесты, сценарий демонстрации, ограничения |
-| [`docs/lab10/API_EXAMPLES.md`](docs/lab10/API_EXAMPLES.md) | все эндпоинты, Actuator, веб-страницы с реальными ответами (ЛР 10 — разделы 22–27) |
-| [`docs/lab10/LAB10_ANSWERS.md`](docs/lab10/LAB10_ANSWERS.md) | ответы на 10 контрольных вопросов ЛР 10 |
-| [`docs/lab10/demo.sh`](docs/lab10/demo.sh) | скрипт демонстрации через REST |
-| [`docs/lab10/img/ws-hold-notification.jpg`](docs/lab10/img/ws-hold-notification.jpg) | снимок уведомления о закреплении брони |
-| [`docs/lab10/img/screens/`](docs/lab10/img/screens/) | 14 скриншотов интерфейса (раздел «Скриншоты интерфейса») |
-| [`docs/lab9/LAB9_COMPLETE_GUIDE.md`](docs/lab9/LAB9_COMPLETE_GUIDE.md) | полное руководство ЛР 9: по главе на задание, решения, замеры, тесты |
-| [`docs/lab9/API_EXAMPLES.md`](docs/lab9/API_EXAMPLES.md) | все эндпоинты, Actuator, журнал и веб-страницы с реальными ответами |
-| [`docs/lab9/LAB9_ANSWERS.md`](docs/lab9/LAB9_ANSWERS.md) | ответы на контрольные вопросы ЛР 9 |
-| [`docs/lab9/LAB10_AGENT_HANDOFF.md`](docs/lab9/LAB10_AGENT_HANDOFF.md) | передача проекта в ЛР 10 |
-| [`docs/lab8/LAB8_COMPLETE_GUIDE.md`](docs/lab8/LAB8_COMPLETE_GUIDE.md) | полное руководство ЛР 8: по главе на задание, решения, тесты |
-| [`docs/lab8/API_EXAMPLES.md`](docs/lab8/API_EXAMPLES.md) | все эндпоинты и веб-страницы с реальными ответами |
-| [`docs/lab8/LAB8_ANSWERS.md`](docs/lab8/LAB8_ANSWERS.md) | ответы на контрольные вопросы ЛР 8 |
-| [`docs/lab8/LAB9_AGENT_HANDOFF.md`](docs/lab8/LAB9_AGENT_HANDOFF.md) | передача проекта в ЛР 9 |
-| [`docs/lab7/LAB7_COMPLETE_GUIDE.md`](docs/lab7/LAB7_COMPLETE_GUIDE.md) | полное руководство ЛР 7: по главе на задание, построчный разбор, SQL, потоки, тесты, ограничения |
-| [`docs/lab7/API_EXAMPLES.md`](docs/lab7/API_EXAMPLES.md) | все эндпоинты проекта с реальными ответами и права доступа |
-| [`docs/lab7/LAB7_ANSWERS.md`](docs/lab7/LAB7_ANSWERS.md) | ответы на контрольные вопросы ЛР 7 |
-| [`docs/lab7/LAB8_AGENT_HANDOFF.md`](docs/lab7/LAB8_AGENT_HANDOFF.md) | передача проекта в ЛР 8 |
-| [`docs/lab6/LAB6_COMPLETE_GUIDE.md`](docs/lab6/LAB6_COMPLETE_GUIDE.md) | полное руководство ЛР 6 |
-| [`docs/lab6/API_EXAMPLES.md`](docs/lab6/API_EXAMPLES.md) | примеры API ЛР 6 |
-| [`docs/lab6/LAB6_ANSWERS.md`](docs/lab6/LAB6_ANSWERS.md) | ответы на контрольные вопросы ЛР 6 |
-| [`docs/lab6/LAB7_AGENT_HANDOFF.md`](docs/lab6/LAB7_AGENT_HANDOFF.md) | передача проекта в ЛР 7 |
-| [`docs/lab5/LAB5_COMPLETE_GUIDE.md`](docs/lab5/LAB5_COMPLETE_GUIDE.md) | полное руководство ЛР 5 |
-| [`docs/lab5/10_ЗАДАНИЙ_ЛАБА5_С_КОДОМ_И_ОБЪЯСНЕНИЕМ.md`](docs/lab5/10_ЗАДАНИЙ_ЛАБА5_С_КОДОМ_И_ОБЪЯСНЕНИЕМ.md) | задания ЛР 5 с кодом |
-| [`docs/lab5/ВСЕ_ЗАДАНИЯ_ЛАБА5_КУДА_ПИСАТЬ_КОД.md`](docs/lab5/ВСЕ_ЗАДАНИЯ_ЛАБА5_КУДА_ПИСАТЬ_КОД.md) | где в коде каждое задание ЛР 5 |
-| [`docs/lab5/КАК_ПИСАТЬ_КОД_ЛАБА5_SPRING_BOOT.md`](docs/lab5/КАК_ПИСАТЬ_КОД_ЛАБА5_SPRING_BOOT.md) | как писать код ЛР 5 |
-| [`docs/lab5/ГАЙД_КУДА_ПИСАТЬ_КОД.md`](docs/lab5/ГАЙД_КУДА_ПИСАТЬ_КОД.md) | общий гайд по слоям проекта |
-| [`docs/lab4/LAB4_COMPLETE_GUIDE.md`](docs/lab4/LAB4_COMPLETE_GUIDE.md) (+ PDF) | полное руководство ЛР 4 |
-| [`docs/lab4/LAB5_AGENT_HANDOFF.md`](docs/lab4/LAB5_AGENT_HANDOFF.md) | передача проекта в ЛР 5 |
-| [`docs/lab3/LAB3_COMPLETE_GUIDE.md`](docs/lab3/LAB3_COMPLETE_GUIDE.md) (+ PDF) | полное руководство ЛР 3 |
-| [`docs/lab3/API_EXAMPLES.md`](docs/lab3/API_EXAMPLES.md) | примеры API ЛР 3 |
-| [`docs/lab3/LAB4_AGENT_HANDOFF.md`](docs/lab3/LAB4_AGENT_HANDOFF.md) | передача проекта в ЛР 4 |
+| [`docs/lab10-vue/00_ОГЛАВЛЕНИЕ.md`](docs/lab10-vue/00_ОГЛАВЛЕНИЕ.md) | оглавление ЛР 10 |
+| [`01_КАК_ЗАПУСТИТЬ_И_РАБОТАТЬ.md`](docs/lab10-vue/01_КАК_ЗАПУСТИТЬ_И_РАБОТАТЬ.md) | `.env`, Compose, адреса, тесты, разработка фронтенда |
+| [`02_ЧТО_СДЕЛАНО_И_АРХИТЕКТУРА.md`](docs/lab10-vue/02_ЧТО_СДЕЛАНО_И_АРХИТЕКТУРА.md) | контейнеры, путь запроса, карта изменений |
+| [`03_ЗАДАНИЕ_1_БРОНИРОВАНИЕ.md`](docs/lab10-vue/03_ЗАДАНИЕ_1_БРОНИРОВАНИЕ.md) | брони: состояния, правила, закрепление, уведомление |
+| [`04_ЗАДАНИЕ_2_ШТРАФЫ.md`](docs/lab10-vue/04_ЗАДАНИЕ_2_ШТРАФЫ.md) | штрафы: `BigDecimal`, шестое правило, отчёт SQL |
+| [`05_ЗАДАНИЕ_3_ЖУРНАЛ.md`](docs/lab10-vue/05_ЗАДАНИЕ_3_ЖУРНАЛ.md) | журнал действий: транзакция, фильтры, страница админа |
+| [`06_ЗАДАНИЕ_4_КАЧЕСТВО.md`](docs/lab10-vue/06_ЗАДАНИЕ_4_КАЧЕСТВО.md) | тесты, покрытие, слои, ProblemDetail |
+| [`07_ЗАДАНИЕ_5_README.md`](docs/lab10-vue/07_ЗАДАНИЕ_5_README.md) | где в README каждый пункт методички |
+| [`08_ЗАДАНИЕ_6_ДЕМОНСТРАЦИЯ.md`](docs/lab10-vue/08_ЗАДАНИЕ_6_ДЕМОНСТРАЦИЯ.md) | сценарий демонстрации и результаты прогона |
+| [`09_ЭКРАНЫ_VUE.md`](docs/lab10-vue/09_ЭКРАНЫ_VUE.md) | новые экраны: как устроены во Vue и почему так выглядят |
+| [`10_КОНТРОЛЬНЫЕ_ВОПРОСЫ.md`](docs/lab10-vue/10_КОНТРОЛЬНЫЕ_ВОПРОСЫ.md) | ответы на 10 контрольных вопросов |
+| [`11_КАК_ОБЪЯСНИТЬ_ПРЕПОДАВАТЕЛЮ.md`](docs/lab10-vue/11_КАК_ОБЪЯСНИТЬ_ПРЕПОДАВАТЕЛЮ.md) | речь на минуту, план показа, частые вопросы |
+| [`docs/lab10-vue/demo.sh`](docs/lab10-vue/demo.sh) | демонстрация через REST одной командой |
+| [`docs/lab9-vue/`](docs/lab9-vue/00_ОГЛАВЛЕНИЕ.md) | ЛР 9 на Vue: Docker, профили, мониторинг, фронтенд в Docker |
+| [`docs/lab8-vue/`](docs/lab8-vue/00_ОГЛАВЛЕНИЕ.md), [`VUE_GUIDE.md`](docs/lab8-vue/VUE_GUIDE.md) | ЛР 8 на Vue: каждое задание отдельно; Vue 3 с нуля |
+| [`HANDOFF.md`](HANDOFF.md) | состояние переделки ЛР 8–10 на Vue |
 
-## Релизы и темы репозитория
+**Обычные лабы** (бэкенд тот же; страницы в `docs/lab8`, `docs/lab10` — Thymeleaf + HTMX):
 
-- **Релизы:**
-  - [`v10.1`](https://github.com/Atambek07/JAVA_LAB_10/releases/tag/v10.1) — последняя, сдаваемая версия: добавлена регистрация читателя через веб.
-  - [`v10.0`](https://github.com/Atambek07/JAVA_LAB_10/releases/tag/v10.0) — итоговый проект ЛР 10.
-
-  В описании каждого релиза — что в него вошло, как запустить и проверить. Архив исходников прикладывает GitHub.
-- **Темы (topics):** `java`, `java-21`, `spring-boot`, `spring-security`, `spring-data-jpa`, `jwt`, `postgresql`,
-  `flyway`, `thymeleaf`, `htmx`, `websocket`, `stomp`, `docker`, `docker-compose`, `testcontainers`, `jacoco`,
-  `prometheus`, `grafana`, `library-management`, `university-project`.
-- Репозитории прошлых лаб — в разделе «История лаб».
+| Файл | О чём |
+|---|---|
+| [`docs/lab10/LAB10_COMPLETE_GUIDE.md`](docs/lab10/LAB10_COMPLETE_GUIDE.md), [`API_EXAMPLES.md`](docs/lab10/API_EXAMPLES.md), [`LAB10_ANSWERS.md`](docs/lab10/LAB10_ANSWERS.md), [`LAB10_DEFENSE.md`](docs/lab10/LAB10_DEFENSE.md) | обычная ЛР 10: руководство, реальные ответы API, контрольные вопросы, защита |
+| [`docs/lab9/LAB9_COMPLETE_GUIDE.md`](docs/lab9/LAB9_COMPLETE_GUIDE.md), [`API_EXAMPLES.md`](docs/lab9/API_EXAMPLES.md), [`LAB9_ANSWERS.md`](docs/lab9/LAB9_ANSWERS.md) | ЛР 9 |
+| [`docs/lab8/LAB8_COMPLETE_GUIDE.md`](docs/lab8/LAB8_COMPLETE_GUIDE.md), [`API_EXAMPLES.md`](docs/lab8/API_EXAMPLES.md), [`LAB8_ANSWERS.md`](docs/lab8/LAB8_ANSWERS.md) | ЛР 8 (Thymeleaf) |
+| [`docs/lab7/LAB7_COMPLETE_GUIDE.md`](docs/lab7/LAB7_COMPLETE_GUIDE.md), [`API_EXAMPLES.md`](docs/lab7/API_EXAMPLES.md), [`LAB7_ANSWERS.md`](docs/lab7/LAB7_ANSWERS.md) | ЛР 7 |
+| [`docs/lab6/LAB6_COMPLETE_GUIDE.md`](docs/lab6/LAB6_COMPLETE_GUIDE.md), [`API_EXAMPLES.md`](docs/lab6/API_EXAMPLES.md), [`LAB6_ANSWERS.md`](docs/lab6/LAB6_ANSWERS.md) | ЛР 6 |
+| [`docs/lab5/LAB5_COMPLETE_GUIDE.md`](docs/lab5/LAB5_COMPLETE_GUIDE.md) | ЛР 5 |
+| [`docs/lab4/LAB4_COMPLETE_GUIDE.md`](docs/lab4/LAB4_COMPLETE_GUIDE.md) | ЛР 4 |
+| [`docs/lab3/LAB3_COMPLETE_GUIDE.md`](docs/lab3/LAB3_COMPLETE_GUIDE.md), [`API_EXAMPLES.md`](docs/lab3/API_EXAMPLES.md) | ЛР 3 |
 
 ## История лаб
 
@@ -947,9 +902,10 @@ Prometheus) — там же, разделы 15–17.
 | 5 | Поиск, пагинация и тестирование | [`JAVA_LAB_5`](https://github.com/Atambek07/JAVA_LAB_5) |
 | 6 | Spring Security и JWT | [`JAVA_LAB_6`](https://github.com/Atambek07/JAVA_LAB_6) |
 | 7 | Внешние сервисы, многопоточность, файлы, фоновые задачи | [`JAVA_LAB_7`](https://github.com/Atambek07/JAVA_LAB_7) |
-| 8 | Веб-интерфейс Thymeleaf + HTMX, WebSocket | [`JAVA_LAB_8`](https://github.com/Atambek07/JAVA_LAB_8) |
-| 9 | Docker, Compose, профили, Actuator, метрики, журналирование | [`JAVA_LAB_9`](https://github.com/Atambek07/JAVA_LAB_9) |
-| **10** | **Итоговый проект: бронирование, штрафы, журнал действий, качество, демонстрация** | [`JAVA_LAB_10`](https://github.com/Atambek07/JAVA_LAB_10) |
+| 8 | Веб-интерфейс Thymeleaf + HTMX, WebSocket | [`JAVA_LAB_8`](https://github.com/Atambek07/JAVA_LAB_8); на Vue — [`JAVA_LAB_8_VUE`](https://github.com/Atambek07/JAVA_LAB_8_VUE) |
+| 9 | Docker, Compose, профили, Actuator, метрики, журналирование | [`JAVA_LAB_9`](https://github.com/Atambek07/JAVA_LAB_9); на Vue — [`JAVA_LAB_9_VUE`](https://github.com/Atambek07/JAVA_LAB_9_VUE) |
+| 10 | Итоговый проект (Thymeleaf + HTMX) | [`JAVA_LAB_10`](https://github.com/Atambek07/JAVA_LAB_10) |
+| **10 (Vue)** | **Итоговый проект: бронирование, штрафы, журнал действий, качество, демонстрация — интерфейс на Vue 3** | [`JAVA_LAB_10_VUE`](https://github.com/Atambek07/JAVA_LAB_10_VUE) (этот репозиторий) |
 
 ## Автор
 
