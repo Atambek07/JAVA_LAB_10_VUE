@@ -130,11 +130,11 @@ watch(
 
 .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; }
 .brand-mark { display: flex; align-items: end; gap: 3px; height: 24px; }
-.brand-mark i { width: 5px; border-radius: 1px; }
-.brand-mark i:nth-child(1) { height: 18px; background: #b8862b; }
-.brand-mark i:nth-child(2) { height: 24px; background: #2e7d5b; }
-.brand-mark i:nth-child(3) { height: 15px; background: #c8342b; transform: rotate(-12deg); transform-origin: bottom; }
-.brand-mark i:nth-child(4) { height: 21px; background: #1b2a4a; margin-left: 3px; }
+.brand-mark i { width: 5px; border-radius: 1px; background: var(--ink); }
+.brand-mark i:nth-child(1) { height: 18px; }
+.brand-mark i:nth-child(2) { height: 24px; }
+.brand-mark i:nth-child(3) { height: 15px; transform: rotate(-12deg); transform-origin: bottom; }
+.brand-mark i:nth-child(4) { height: 21px; margin-left: 3px; }
 .brand-name { font-family: var(--font-display); font-weight: 500; font-size: 17px; letter-spacing: -0.01em; }
 
 .menu { display: flex; gap: 4px; flex: 1; }

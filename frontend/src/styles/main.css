@@ -112,7 +112,7 @@ a { color: inherit; }
 .btn.ghost:hover { background: var(--raised); }
 .btn.danger { background: var(--card); border-color: rgba(200, 52, 43, 0.35); color: var(--stamp); }
 .btn.danger:hover { background: var(--stamp-tint); }
-.btn.small { min-height: 32px; padding: 0 12px; font-size: 13px; border-radius: 6px; }
+.btn.small { min-height: 32px; padding: 0 12px; font-size: 13px; }
 
 /* ===== Поля ===== */
 .field { display: grid; gap: 8px; }
@@ -192,8 +192,8 @@ a { color: inherit; }
   border: 2px solid var(--stamp);
   border-radius: 4px;
   color: var(--stamp);
-  font: 600 11px/1.4 var(--font-display);
-  letter-spacing: 0.06em;
+  font: 500 11px/1.4 var(--font-display);
+  letter-spacing: 0.02em;
   transform: rotate(-4deg);
   mix-blend-mode: multiply;
 }
